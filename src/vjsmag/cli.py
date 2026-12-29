@@ -11,6 +11,7 @@ def main(argv=None):
     sub = parser.add_subparsers(dest="command", required=True)
     doctor = sub.add_parser("doctor")
     doctor.add_argument("--offline", action="store_true", required=True)
+    sub.add_parser("demo")
     check = sub.add_parser("validate")
     check.add_argument("file", type=Path)
     args = parser.parse_args(argv)
@@ -23,6 +24,10 @@ def main(argv=None):
                 return 1
         print(json.dumps({"offline": True, "fts5": True, "python": sys.version.split()[0],
                           "weights_required": False, "hosted_inference": False}))
+        return 0
+    if args.command == "demo":
+        from .demo import synthetic_demo
+        print(json.dumps(synthetic_demo()))
         return 0
     try:
         count = sum(1 for _ in records(args.file))
