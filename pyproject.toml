@@ -1,0 +1,20 @@
+[build-system]
+requires = ["setuptools==84.2.1"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "vjsmag"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = []
+description = "Local-first editorial evidence assistant"
+
+[project.scripts]
+vjsmag = "vjsmag.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

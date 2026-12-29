@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+.pytest_cache/
+target/
+dist/
+build/
+.env
+.env.*
+*.sqlite*
+*.gguf
+*.safetensors
+private/
+data/
