@@ -17,3 +17,11 @@ cargo test --locked --manifest-path native/Cargo.toml
 The Python tests also support pytest when installed. Packaging requires the pinned build backend in pyproject.toml; runtime has no third-party dependencies.
 
 See [architecture epic #1](https://github.com/VJsMag/model/issues/1) and [bootstrap #2](https://github.com/VJsMag/model/issues/2). No automatic publication, external inference, training, or production website changes. Synthetic tests only; real corpus admission, sandbox enforcement and runtime benchmarks are pending.
+
+## Synthetic pilot
+
+```sh
+PYTHONPATH=src python -m vjsmag demo
+```
+
+The demo exercises lexical retrieval, a cited extractive candidate, revocation and hosted denial. For authorized local Drive metadata inventory, use the `DriveMetadata` adapter with a separately issued read-only OAuth token and exact root in a private environment; never put tokens or metadata in Git or CI. This adapter does not download file contents. The runtime adapter is opt-in and permits public evidence only; output remains an unverified candidate. See the [implementation status](docs/implementation-status.md) for all outstanding acceptance requirements.

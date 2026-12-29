@@ -1,0 +1,25 @@
+name: Offline foundation
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  offline:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Python offline checks
+        env:
+          PYTHONPATH: src
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: |
+          python3.12 -m vjsmag doctor --offline
+          python3.12 -m vjsmag demo
+          python3.12 -m unittest discover -s tests -v
+      - name: Native checks
+        run: cargo test --offline --locked --manifest-path native/Cargo.toml
