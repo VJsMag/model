@@ -6,8 +6,8 @@ This is a synthetic-only draft, not an accepted model release. No issues are aut
 |---|---|---|
 | 1–4 | CLI, envelope, evidence, local grants, Rust experiment | independent security review, durable audit and revocation, locked development/CI, Rust tests |
 | 5, 9 | taxonomy precedence | safe YAML/Markdown corpus parser, date/author/asset joins, pinned publication parity |
-| 6, 31 | scorer and synthetic vertical slice | 60+ independent held-out cases, blind reviewers, full pilot and rollback |
-| 7, 32 | scoped inventory, pagination, candidate CSV and diff | real authorized read-only adapter and extraction, private wave reconciliation, durable admission |
+| 6, 31 | scorer, synthetic vertical slice and 60 development regression examples | 60+ independent held-out cases, blind reviewers, full pilot and rollback |
+| 7, 32 | scoped inventory, read-only Drive metadata adapter, pagination, candidate CSV and diff | live authorized metadata verification and content extraction, private wave reconciliation, durable admission |
 | 8, 14 | Git blob reader and include references | pinned website dependency graph, repair history and validated deployment evidence |
 | 10 | approved-only ephemeral FTS5 | persistent partitions, measured retrieval/reranker baseline, verified citations after retractions |
 | 11 | allowlisted aggregate metrics | persistent retention, resource enforcement, instrumentation |
@@ -21,4 +21,4 @@ This is a synthetic-only draft, not an accepted model release. No issues are aut
 | 30 | hosted path denied | documented isolated public-only design and cost/replay simulations |
 | 33 | checksum preservation primitives | matched authorized archive manifests and corroborated identity |
  
-No external requests are made by the demo. Drive interface is injected; no credentials or real folder IDs. Review the threat model before live data. The optional local model transport uses literal loopback, refuses redirects, caps response size, rejects unknown citation IDs, and marks generated text unverified; it cannot guarantee server isolation or artifact identity. Do not send sensitive inputs. No runtime was launched in the tests.
+No external requests are made by the demo. Drive interface is injected in tests; the optional read-only HTTPS metadata adapter requires an operator-provided OAuth token and root. No live Drive request was executed; no credentials or real folder IDs. Review the threat model before live data. The optional local model transport uses literal loopback, refuses redirects, caps response size, rejects unknown citation IDs, and marks generated text unverified; it cannot guarantee server isolation or artifact identity. Do not send sensitive inputs. No runtime was launched in the tests.
