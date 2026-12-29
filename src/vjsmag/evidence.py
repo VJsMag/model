@@ -19,7 +19,7 @@ class Evidence:
 
     @property
     def id(self) -> str:
-        return stable_id(self.source_ref, self.revision, self.locator, self.passage)
+        return stable_id(self.source_ref, self.revision, self.locator, self.passage, self.access, self.version or "")
 
 
 @dataclass(frozen=True)
