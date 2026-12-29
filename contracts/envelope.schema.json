@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": [
+    "id",
+    "kind",
+    "schema_version",
+    "source_ref",
+    "revision",
+    "access",
+    "rights",
+    "review",
+    "test_status",
+    "payload"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "kind": {
+      "type": "string",
+      "minLength": 1
+    },
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "source_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "revision": {
+      "type": "string",
+      "minLength": 1
+    },
+    "access": {
+      "type": "string",
+      "minLength": 1,
+      "enum": [
+        "embargoed",
+        "internal",
+        "public",
+        "restricted"
+      ]
+    },
+    "rights": {
+      "type": "string",
+      "minLength": 1,
+      "enum": [
+        "denied",
+        "granted",
+        "revoked",
+        "unknown"
+      ]
+    },
+    "review": {
+      "type": "string",
+      "minLength": 1,
+      "enum": [
+        "approved",
+        "pending",
+        "rejected",
+        "revoked"
+      ]
+    },
+    "test_status": {
+      "type": "string",
+      "minLength": 1,
+      "enum": [
+        "executed",
+        "not_executed",
+        "simulated"
+      ]
+    },
+    "payload": {
+      "type": "object"
+    }
+  }
+}
