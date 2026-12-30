@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Mapping
 from dataclasses import asdict, dataclass
-from datetime import datetime, timezone
+from datetime import date, datetime, timezone
 from enum import StrEnum
 from pathlib import Path
 from typing import Any
@@ -61,6 +61,20 @@ class Citation:
     snapshot_sha256: str
     locator: Locator
     authority: SourceKind
+
+
+@dataclass(frozen=True)
+class AuthorizedCitation:
+    citation: Citation
+    publisher: str
+
+
+@dataclass(frozen=True)
+class AuthorizedClaim:
+    status: str
+    support: tuple[AuthorizedCitation, ...] = ()
+    contradictions: tuple[AuthorizedCitation, ...] = ()
+    reviewed_on: date | None = None
 
 
 @dataclass(frozen=True)
@@ -294,6 +308,12 @@ class DecisionJournal:
             key = self._decision("claim", claim.id, {"claim_id": claim.id}, asdict(result), now)
             return Decision(key, result)
 
+    def _exact_claim(self, claim: ClaimRevision) -> EvidenceDecision:
+        entry = self._store.get("claim", claim.key.id)
+        record = entry.data["record"] if entry else {}
+        matches = all(record.get(key) == value for key, value in asdict(claim).items() if key != "supersedes")
+        return self._evaluate_claim(claim.key.id) if matches else EvidenceDecision("abstain", "claim_mismatch")
+
     def assess_exact_claims(
         self, expected: tuple[ClaimRevision, ...],
     ) -> tuple[tuple[Decision[EvidenceDecision], tuple[Citation, ...]], ...]:
@@ -301,11 +321,7 @@ class DecisionJournal:
         snapshots = []
         with self._store.transaction(self._clock()) as now:
             for claim in expected:
-                entry = self._store.get("claim", claim.key.id)
-                record = entry.data["record"] if entry else {}
-                matches = all(record.get(key) == value for key, value in asdict(claim).items()
-                              if key != "supersedes")
-                result = self._evaluate_claim(claim.key.id) if matches else EvidenceDecision("abstain", "claim_mismatch")
+                result = self._exact_claim(claim)
                 citations = []
                 for evidence_id in (*result.support, *result.contradictions):
                     evidence = self._store.get("evidence", evidence_id)
@@ -315,6 +331,48 @@ class DecisionJournal:
                 key = self._decision("claim", claim.key.id, {"claim_id": claim.key.id}, asdict(result), now)
                 snapshots.append((Decision(key, result), tuple(citations)))
         return tuple(snapshots)
+
+    def authorized_claims(
+        self, expected: tuple[ClaimRevision, ...], scope: RightsScope,
+        source_requests: Mapping[RevisionKey, RightsRequest],
+    ) -> tuple[AuthorizedClaim, ...]:
+        """Resolve exact claims and their authorized citations in a single current snapshot."""
+        if scope.use not in {Use.VIEW, Use.INDEX}:
+            raise ValueError("graph_view_or_index_scope_required")
+        with self._store.transaction(self._clock()) as now:
+            allowed: dict[RevisionKey, str | None] = {}
+
+            def authorize(evidence_id: str) -> AuthorizedCitation | None:
+                entry = self._store.get("evidence", evidence_id)
+                citation = self._citation(entry) if entry else None
+                if citation is None:
+                    return None
+                source_key = citation.source
+                if source_key not in allowed:
+                    request = source_requests.get(source_key)
+                    media = self._store.get("media", request.component.id) if request and request.scope == scope else None
+                    source = self._store.get("source", source_key.id)
+                    allowed[source_key] = (
+                        source.data["record"]["publisher"]
+                        if request and media and source and RevisionKey(**media.data["record"]["source"]) == source_key
+                        and self._evaluate_rights(request, now).permitted else None
+                    )
+                publisher = allowed[source_key]
+                return AuthorizedCitation(citation, publisher) if publisher is not None else None
+
+            results = []
+            for claim in expected:
+                result = self._exact_claim(claim)
+                support = tuple(authorize(item) for item in result.support)
+                contradictions = tuple(authorize(item) for item in result.contradictions)
+                if not (support or contradictions) or None in (*support, *contradictions):
+                    results.append(AuthorizedClaim("unavailable"))
+                    continue
+                dates = (datetime.fromisoformat(item.at).date() for key in result.reviews
+                         if (item := self._store.get("review", key)) is not None)
+                results.append(AuthorizedClaim(result.status, tuple(item for item in support if item is not None),
+                                               tuple(item for item in contradictions if item is not None), max(dates, default=None)))
+            return tuple(results)
 
     def add_media(self, media: MediaRevision, *, reviewer: str, reason: str | None = None) -> None:
         self._require(reviewer, ReviewerRole.RIGHTS)
