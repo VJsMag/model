@@ -107,14 +107,14 @@ positive cases with one expected citation each and 10 expected abstentions.
 MRR, hit rate, recall and nDCG use the positive cases, with misses counted
 as zero. Citation precision measures all returned citations against the
 expected evidence and validates the source and exact span. p95 measures the
-complete search path. These wall-clock results are from one local run on
-Python 3.12.14 and SQLite 3.53.1.
+complete search path. These wall-clock results are from one clean-checkout run
+of `83df849` on Python 3.12.14 and SQLite 3.53.1.
 
 | Mode | Hit@5 | MRR@5 | Recall@5 | nDCG@5 | Citation precision | Index bytes | p95 ms |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| Lexical | 66.7% | 0.667 | 66.7% | 0.667 | 100% | 57,344 | 11.95 |
-| Hybrid | 88.9% | 0.889 | 88.9% | 0.889 | 100% | 57,344 | 14.19 |
-| Graph-assisted | 77.8% | 0.778 | 77.8% | 0.778 | 100% | 57,344 | 17.10 |
+| Lexical | 66.7% | 0.667 | 66.7% | 0.667 | 100% | 57,344 | 14.15 |
+| Hybrid | 88.9% | 0.889 | 88.9% | 0.889 | 100% | 57,344 | 21.62 |
+| Graph-assisted | 77.8% | 0.778 | 77.8% | 0.778 | 100% | 57,344 | 11.20 |
 
 All three modes returned zero citations for expected abstentions and zero
 invalid citation spans. The hybrid result measures a deterministic fixture
