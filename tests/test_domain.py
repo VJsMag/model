@@ -2,7 +2,9 @@ import unittest
 from datetime import date
 from fractions import Fraction
 from hashlib import sha256
-from vjsmag.domain import *
+from vjsmag.domain import (
+    Guide, Port, Release, Segment, guide_status, segments_valid, signal_status, story_type, version_key,
+)
 from vjsmag.editorial import Draft, brief
 from vjsmag.archive import Capture, restoration_status
 from vjsmag.graph import Edge, materialize

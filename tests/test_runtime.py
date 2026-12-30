@@ -3,7 +3,6 @@ import unittest
 from dataclasses import replace
 from vjsmag.local_runtime import LocalRoute, generate
 from vjsmag.retrieval import search
-from vjsmag.evidence import Review
 from test_core import fixture
 
 

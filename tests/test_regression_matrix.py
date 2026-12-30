@@ -1,14 +1,11 @@
 """60 development regressions across five families. Not blind or production evaluations."""
 import unittest
 from dataclasses import replace
-from datetime import timedelta
 from fractions import Fraction
 from vjsmag.editorial import exact_quote
 from vjsmag.domain import Port, Segment, signal_status, segments_valid
-from vjsmag.retrieval import search, Context
-from vjsmag.gateway import answer
+from vjsmag.retrieval import search
 from vjsmag.preview import inspect_html
-from vjsmag.evidence import Evidence, Review
 from test_core import fixture
 
 

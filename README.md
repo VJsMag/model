@@ -6,17 +6,47 @@ Python 3.12 is the primary language for ML, orchestration, evaluation and eviden
 
 ## Offline development
 
-From this checkout, without downloads:
+Install Python 3.12 with SQLite FTS5, uv 0.13.9, and rustup with a system linker.
+`.python-version` selects Python 3.12 and `rust-toolchain.toml` pins Rust 1.75.0.
+From a clean checkout, prepare the tools once using the public package and toolchain registries.
 
 ```sh
-PYTHONPATH=src python -m vjsmag doctor --offline
-PYTHONPATH=src python -m unittest discover -s tests -v
-cargo test --locked --manifest-path native/Cargo.toml
+export UV_PYTHON_DOWNLOADS=never
+uv sync --locked --no-install-project --no-build
+rustup toolchain install 1.75.0 --profile minimal --no-self-update
 ```
 
-The Python tests also support pytest when installed. Packaging requires the pinned build backend in pyproject.toml; runtime has no third-party dependencies.
+With those tools cached, run development checks and build the distribution offline.
 
-See [architecture epic #1](https://github.com/VJsMag/model/issues/1) and [bootstrap #2](https://github.com/VJsMag/model/issues/2). No automatic publication, external inference, training, or production website changes. Synthetic tests only; real corpus admission, sandbox enforcement and runtime benchmarks are pending.
+```sh
+export UV_OFFLINE=1 PYTHONHASHSEED=0 TZ=UTC
+uv lock --check
+uv sync --locked --no-build-isolation
+. .venv/bin/activate
+python -m vjsmag doctor --offline
+python -m vjsmag demo
+python -m vjsmag validate --data-root tests/fixtures envelopes.jsonl
+python -m pytest -q
+ruff check .
+mypy src tools
+cargo test --offline --locked --manifest-path native/Cargo.toml
+SOURCE_DATE_EPOCH=1767225600 uv build --no-build-isolation
+```
+
+The Python runtime has no third-party dependencies. `uv.lock` pins and hashes the development
+and packaging dependencies. Keep the setuptools pin in the build requirements and development
+group in sync. When editing dependencies, run `uv lock` with registry access and commit the
+manifest and lock together. The distribution includes the v1 JSON Schema under
+`vjsmag.schemas`. Run the test suites from the Git checkout.
+
+Before committing, scan the staged snapshot from the checkout root with
+`PYTHONPATH=src python3.12 -m tools.check_repository`. The same check in CI rejects common
+credential signatures, private paths, symlinks, submodules, model artifacts, binary content,
+files over 1 MiB, and build requirements missing from the development group. Findings omit
+credential values. This check covers the Git index. Review content and commit history before
+pushing, and keep private data out of the checkout.
+
+See the [offline interface and ownership boundaries](docs/offline-interface.md), [architecture epic #1](https://github.com/VJsMag/model/issues/1) and [bootstrap #2](https://github.com/VJsMag/model/issues/2).
 
 ## Synthetic pilot
 

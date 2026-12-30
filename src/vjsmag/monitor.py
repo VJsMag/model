@@ -11,8 +11,8 @@ class Snapshot:
 
 def changes(previous: tuple[Snapshot,...], current: tuple[Snapshot,...],
             allowed: frozenset[str]) -> tuple[tuple[str,str],...]:
-    def indexed(items):
-        by_source={}
+    def indexed(items: tuple[Snapshot, ...]) -> dict[str, Snapshot]:
+        by_source: dict[str, Snapshot] = {}
         for item in items:
             if item.source not in allowed:
                 continue

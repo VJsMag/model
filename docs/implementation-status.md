@@ -4,7 +4,8 @@ This is a synthetic-only draft, not an accepted model release. No issues are aut
 
 | Issues | Initial implementation | Still required |
 |---|---|---|
-| 1–4 | CLI, envelope, evidence, local grants, Rust experiment | independent security review, durable audit and revocation, locked development/CI, Rust tests |
+| 2 | Locked offline setup, CLI, v1 envelope, CI safeguards and shared Python–Rust byte tests | independent acceptance on the reviewed revision |
+| 1, 3–4 | Synthetic pilot, evidence, local grants | independent security review, durable audit and revocation |
 | 5, 9 | taxonomy precedence | safe YAML/Markdown corpus parser, date/author/asset joins, pinned publication parity |
 | 6, 31 | scorer, synthetic vertical slice and 60 development regression examples | 60+ independent held-out cases, blind reviewers, full pilot and rollback |
 | 7, 32 | scoped inventory, read-only Drive metadata adapter, pagination, candidate CSV and diff | live authorized metadata verification and content extraction, private wave reconciliation, durable admission |
