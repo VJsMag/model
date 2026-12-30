@@ -35,6 +35,8 @@ def version_key(version: str) -> tuple[int, ...]:
 
 @dataclass(frozen=True)
 class Port:
+    """Legacy field-comparison input. Use signal_types.Port for reviewed rig analysis."""
+
     direction: str
     protocol: str | None
     revision: str | None
@@ -44,6 +46,7 @@ class Port:
 
 
 def signal_status(source: Port, sink: Port) -> tuple[str,str]:
+    """Compare legacy fields. A documented_match here is a candidate for rig review."""
     if source.direction != "out" or sink.direction != "in":
         return "incompatible","direction"
     if any(v is None or v=="" for p in (source,sink)
