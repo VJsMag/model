@@ -36,6 +36,13 @@ class ArtifactKind(StrEnum):
     INDEX = "index"
 
 
+ARTIFACT_RIGHTS = {
+    ArtifactKind.QUOTE: frozenset({Use.QUOTE}),
+    ArtifactKind.TRANSCRIPT: frozenset({Use.TRANSCRIBE, Use.TRANSLATE}),
+    ArtifactKind.INDEX: frozenset({Use.INDEX}),
+}
+
+
 @dataclass(frozen=True, order=True)
 class ArtifactRevision:
     kind: ArtifactKind
@@ -440,6 +447,14 @@ class DecisionJournal:
         with self._store.transaction(self._clock()) as now:
             if any(self._invalid_reasons(item, now) for item in dependencies):
                 raise ValueError("current_decision_required")
+            required = ARTIFACT_RIGHTS.get(artifact.kind)
+            if required:
+                receipts = [self._store.get("decision", item) for item in dependencies]
+                if not any(
+                    receipt is not None and receipt.data["type"] == "rights"
+                    and receipt.data["request"]["scope"]["use"] in required for receipt in receipts
+                ):
+                    raise ValueError("artifact_rights_required")
             self._store.append("artifact", key, artifact.key.series, reviewer, now, {
                 "artifact": asdict(artifact), "decisions": dependencies,
             })

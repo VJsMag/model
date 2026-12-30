@@ -74,8 +74,10 @@ reviewer identities, terms, correction reasons and withdrawals.
 `assess_claim` and `assess_rights` return immutable decision receipts.
 Register each derived draft, tutorial, quote, suggestion, transcript or index
 revision using `track(artifact, (decision.id, …), reviewer=…)`, including every
-upstream receipt on which it depends. If multiple checks are required, register
-all of their receipts. `invalidations()` recomputes the current basis for those
+upstream receipt on which it depends. Quotes, transcripts and indexes require
+a corresponding quote, transcribe or translate, or index rights receipt.
+If multiple checks are required, register all of their receipts.
+`invalidations()` recomputes the current basis for those
 decisions and returns a deterministically sorted list of artifact revisions,
 receipt IDs and reason codes. Consumers use these results to withdraw cached
 references and rebuild derived indexes. Renewing a grant creates a new basis;

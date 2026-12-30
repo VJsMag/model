@@ -157,6 +157,23 @@ class RightsTests(JournalCase):
         self.assertTrue(self.evaluate(captions, quote).assessment.permitted)
         self.assertIn(("rights_basis_changed",), [item.reasons for item in self.journal.invalidations()])
 
+    def test_artifacts_require_a_receipt_for_the_specific_media_use(self):
+        captions = self.register(media(self.src, "caption-file", MediaKind.CAPTIONS))
+        self.permit(captions, scope(Use.VIEW))
+        view = self.evaluate(captions, scope(Use.VIEW))
+        for kind, use in (
+            (ArtifactKind.QUOTE, Use.QUOTE), (ArtifactKind.TRANSCRIPT, Use.TRANSCRIBE),
+            (ArtifactKind.INDEX, Use.INDEX),
+        ):
+            with self.subTest(kind=kind):
+                artifact = ArtifactRevision(kind, key("derived-captions"))
+                with self.assertRaisesRegex(ValueError, "artifact_rights_required"):
+                    self.journal.track(artifact, (view.id,), reviewer=EDITOR)
+                self.permit(captions, scope(use))
+                decision = self.evaluate(captions, scope(use))
+                self.journal.track(artifact, (decision.id,), reviewer=EDITOR)
+        self.assertEqual(self.journal.invalidations(), ())
+
     def test_conflicting_denial_survives_reviewer_removal_and_source_retraction(self):
         clip = self.register(media(self.src, "capture", MediaKind.RECORDING))
         terms = scope(Use.VIEW)
