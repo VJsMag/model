@@ -1,0 +1,170 @@
+{
+  "schema_version": 1,
+  "products": [
+    {
+      "id": "prisma",
+      "labels": [
+        {
+          "spelling": "Prisma",
+          "language": "en"
+        },
+        {
+          "spelling": "Taller Prisma",
+          "language": "es"
+        }
+      ],
+      "editions": [
+        {
+          "id": "live",
+          "labels": [
+            {
+              "spelling": "Stage",
+              "language": "en",
+              "until": "2025-06-01"
+            },
+            {
+              "spelling": "Live",
+              "language": "en",
+              "since": "2025-06-01"
+            }
+          ]
+        },
+        {
+          "id": "starter",
+          "labels": [
+            {
+              "spelling": "Stage",
+              "language": "en",
+              "since": "2025-06-01"
+            }
+          ]
+        }
+      ],
+      "official_site": "https://prisma.example.invalid/"
+    }
+  ],
+  "releases": [
+    {
+      "key": {
+        "product": "prisma",
+        "edition": "live",
+        "version": "7.9"
+      },
+      "released_on": "2025-02-01",
+      "documentation": [
+        "https://prisma.example.invalid/manual/7.9#routing"
+      ]
+    },
+    {
+      "key": {
+        "product": "prisma",
+        "edition": "live",
+        "version": "7.22"
+      },
+      "released_on": "2025-07-01",
+      "release_notes": "https://prisma.example.invalid/release/7.22"
+    },
+    {
+      "key": {
+        "product": "prisma",
+        "edition": "starter",
+        "version": "7.22"
+      },
+      "released_on": "2025-07-01"
+    }
+  ],
+  "facts": [
+    {
+      "statement": "release-note",
+      "scope": {
+        "release": {
+          "product": "prisma",
+          "edition": "live",
+          "version": "7.9"
+        },
+        "environment": {
+          "os": "FixtureOS",
+          "os_version": "4.2",
+          "architecture": "fixture64",
+          "deployment": "standalone"
+        },
+        "facet": "workflow",
+        "topic": "dual-output"
+      },
+      "basis": "official_documentation",
+      "supported": true,
+      "value": "Fixture dual output is available.",
+      "observed_on": "2025-08-03",
+      "review_by": "2026-09-01"
+    },
+    {
+      "statement": "release-note",
+      "scope": {
+        "release": {
+          "product": "prisma",
+          "edition": "live",
+          "version": "7.22"
+        },
+        "environment": {
+          "os": "FixtureOS",
+          "os_version": "4.2",
+          "architecture": "fixture64",
+          "deployment": "standalone"
+        },
+        "facet": "workflow",
+        "topic": "dual-output"
+      },
+      "basis": "official_documentation",
+      "supported": false,
+      "value": "Fixture dual output has been removed.",
+      "observed_on": "2025-08-03",
+      "review_by": "2026-09-01"
+    },
+    {
+      "statement": "release-note",
+      "scope": {
+        "release": {
+          "product": "prisma",
+          "edition": "live",
+          "version": "7.9"
+        },
+        "environment": {
+          "os": "FixtureOS",
+          "os_version": "4.2",
+          "architecture": "fixture64",
+          "deployment": "standalone"
+        },
+        "facet": "workflow",
+        "topic": "legacy-presets"
+      },
+      "basis": "official_documentation",
+      "supported": true,
+      "value": "Fixture legacy presets are available.",
+      "observed_on": "2025-08-03",
+      "review_by": "2026-09-01"
+    },
+    {
+      "statement": "release-note",
+      "scope": {
+        "release": {
+          "product": "prisma",
+          "edition": "live",
+          "version": "7.22"
+        },
+        "environment": {
+          "os": "FixtureOS",
+          "os_version": "4.2",
+          "architecture": "fixture64",
+          "deployment": "standalone"
+        },
+        "facet": "workflow",
+        "topic": "new-cue-format"
+      },
+      "basis": "official_documentation",
+      "supported": true,
+      "value": "Fixture cue format B is available.",
+      "observed_on": "2025-08-03",
+      "review_by": "2026-09-01"
+    }
+  ]
+}

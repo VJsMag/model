@@ -55,3 +55,5 @@ PYTHONPATH=src python -m vjsmag demo
 ```
 
 The demo exercises lexical retrieval, a cited extractive candidate, revocation and hosted denial. For authorized local Drive metadata inventory, use the `DriveMetadata` adapter with a separately issued read-only OAuth token and exact root in a private environment; never put tokens or metadata in Git or CI. This adapter does not download file contents. The runtime adapter is opt-in and permits public evidence only; output remains an unverified candidate. See the [implementation status](docs/implementation-status.md) for all outstanding acceptance requirements.
+
+For exact-release software lookup, see the [VJ software catalogue, coverage queue and import workflow](docs/software-catalog.md).

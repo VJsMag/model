@@ -294,6 +294,28 @@ class DecisionJournal:
             key = self._decision("claim", claim.id, {"claim_id": claim.id}, asdict(result), now)
             return Decision(key, result)
 
+    def assess_exact_claims(
+        self, expected: tuple[ClaimRevision, ...],
+    ) -> tuple[tuple[Decision[EvidenceDecision], tuple[Citation, ...]], ...]:
+        """Assess typed statements and resolve their citations in one journal snapshot."""
+        snapshots = []
+        with self._store.transaction(self._clock()) as now:
+            for claim in expected:
+                entry = self._store.get("claim", claim.key.id)
+                record = entry.data["record"] if entry else {}
+                matches = all(record.get(key) == value for key, value in asdict(claim).items()
+                              if key != "supersedes")
+                result = self._evaluate_claim(claim.key.id) if matches else EvidenceDecision("abstain", "claim_mismatch")
+                citations = []
+                for evidence_id in (*result.support, *result.contradictions):
+                    evidence = self._store.get("evidence", evidence_id)
+                    citation = self._citation(evidence) if evidence else None
+                    if citation is not None:
+                        citations.append(citation)
+                key = self._decision("claim", claim.key.id, {"claim_id": claim.key.id}, asdict(result), now)
+                snapshots.append((Decision(key, result), tuple(citations)))
+        return tuple(snapshots)
+
     def add_media(self, media: MediaRevision, *, reviewer: str, reason: str | None = None) -> None:
         self._require(reviewer, ReviewerRole.RIGHTS)
         with self._store.transaction(self._clock()) as now:
