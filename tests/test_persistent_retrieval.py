@@ -240,6 +240,28 @@ class PersistentRetrievalTests(unittest.TestCase):
 
 
 class PartitionTests(unittest.TestCase):
+    def test_operator_withdrawal_purges_all_affected_purposes(self):
+        evidence, claim, context = fixture(access="public")
+        grants = fixture_grants(evidence)
+        context.authority.replace_grants((*grants, *(replace(grant, purpose="separate-purpose") for grant in grants)))
+        second = context.authority.context(context.principal, "separate-purpose")
+        entry = CatalogEntry(claim.digest, evidence.id, SourceMetadata(
+            evidence.source_ref, evidence.revision, "https://example.invalid/synthetic", "Synthetic",
+            SourceAuthority.PRIMARY, "en", date(2026, 1, 1), sha256(evidence.passage.encode()).hexdigest(),
+        ))
+        lineage = SyntheticLineage()
+        lineage.active.add(entry.id)
+        catalog = Catalog((entry,), lineage)
+        with tempfile.TemporaryDirectory() as root:
+            first_index = RetrievalIndex(Path(root), Scope.from_context(context, "public"))
+            second_index = RetrievalIndex(Path(root), Scope.from_context(second, "public"))
+            self.assertEqual(first_index.rebuild(context, (claim,), catalog).indexed, 1)
+            self.assertEqual(second_index.rebuild(second, (claim,), catalog).indexed, 1)
+            self.assertEqual(len(list(Path(root).glob("*.sqlite3"))), 2)
+            context.authority.revoke_source(evidence.source_ref)
+            first_index.purge_revoked_source(evidence.source_ref)
+            self.assertFalse(list(Path(root).glob("*.sqlite3")))
+
     def test_expiry_withdraws_hostile_caption_without_following_it(self):
         now = [NOW]
         evidence, claim, context = fixture(

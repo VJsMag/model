@@ -49,8 +49,9 @@ Generation changes are detected even when an authority is reopened in a new
 process. Each search compares the persisted generation with the current
 authorized links, metadata and lineage stamps before ranking and after
 ranking. On a mismatch, discard the stale database and return an abstention
-with a rebuild step. A controller can call `invalidate` on affected scopes
-as soon as a withdrawal or permission change arrives. The index is also
+with a rebuild step. After an authority withdraws a source, the private controller
+can call `purge_revoked_source` to remove its generations across all scopes in
+that index root. For narrower permission changes use `invalidate` on affected scopes. The index is also
 discarded when the next search detects that change. Fresh builds replace
 the SQLite file atomically and remove its obsolete terms and vectors from
 the active index. Backups and copies require their own retention and

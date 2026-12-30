@@ -34,6 +34,7 @@ if TYPE_CHECKING:
     from .gateway import Answer
 
 SCHEMA_REVISION = "retrieval-v1"
+APPLICATION_ID = 0x564A5352
 MAX_HITS = 50
 MAX_RERANK = 50
 
@@ -250,12 +251,14 @@ class RetrievalIndex:
             )
 
     @contextmanager
-    def _lock(self) -> Iterator[None]:
-        fd = os.open(self._lock_file, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
+    def _lock(self, generation_file: Path | None = None) -> Iterator[None]:
+        lock_file = generation_file.with_suffix(".lock") if generation_file else self._lock_file
+        prefix = generation_file.stem + ".generation-" if generation_file else self._temp_prefix
+        fd = os.open(lock_file, os.O_CREAT | os.O_RDWR | os.O_NOFOLLOW, 0o600)
         try:
-            _private_file(self._lock_file)
+            _private_file(lock_file)
             fcntl.flock(fd, fcntl.LOCK_EX)
-            for abandoned in self.root.glob(self._temp_prefix + "*"):
+            for abandoned in self.root.glob(prefix + "*"):
                 _private_file(abandoned)
                 abandoned.unlink()
             yield
@@ -315,6 +318,8 @@ class RetrievalIndex:
         return _Snapshot(fingerprint, ordered, nodes, valid, review_queue)
 
     def _state(self, db: sqlite3.Connection) -> _State:
+        if db.execute("PRAGMA application_id").fetchone()[0] != APPLICATION_ID:
+            raise ValueError("invalid_index_format")
         row = db.execute("SELECT fingerprint, embedder FROM generation").fetchone()
         if row is None:
             raise ValueError("invalid_index_generation")
@@ -343,14 +348,33 @@ class RetrievalIndex:
             current = self._snapshot(context, claims, catalog)
             return self._discard_if_stale(current.fingerprint)
 
+    def purge_revoked_source(self, source_ref: str) -> None:
+        """Private control-plane hook, called after the authority withdraws a source."""
+        if not bounded_text(source_ref, 1024):
+            raise ValueError("invalid_source_reference")
+        for path in sorted(self.root.glob("*.sqlite3")):
+            if not re.fullmatch(r"[a-f0-9]{64}", path.stem):
+                continue
+            with self._lock(path):
+                try:
+                    _private_file(path)
+                except FileNotFoundError:
+                    continue
+                with closing(sqlite3.connect(path.as_uri() + "?mode=ro&immutable=1", uri=True)) as db:
+                    self._state(db)
+                    affected = db.execute("SELECT 1 FROM links WHERE source_ref=? LIMIT 1", (source_ref,)).fetchone()
+                if affected:
+                    path.unlink()
+
     def _write(self, snapshot: _Snapshot, vectors: tuple[tuple[float, ...], ...]) -> int:
         fd, name = tempfile.mkstemp(prefix=self._temp_prefix, dir=self.root)
         os.close(fd)
         temp = Path(name)
         try:
             with closing(sqlite3.connect(temp)) as db:
-                db.executescript("""
+                db.executescript(f"""
                     PRAGMA secure_delete=ON;
+                    PRAGMA application_id={APPLICATION_ID};
                     CREATE TABLE generation (fingerprint TEXT NOT NULL, embedder TEXT NOT NULL);
                     CREATE TABLE links (
                         slot INTEGER PRIMARY KEY, id TEXT UNIQUE NOT NULL, source_ref TEXT NOT NULL,
