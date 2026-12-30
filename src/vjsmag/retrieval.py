@@ -1,21 +1,23 @@
-"""Ephemeral FTS5 with authorization before indexing and after ranking."""
+"""Trusted retrieval entry point for persistent and synthetic sessions."""
+
+from __future__ import annotations
 
 import re
 import sqlite3
-import unicodedata
 from contextlib import closing
+from typing import TYPE_CHECKING
 
 from .authority import Context as Context
 from .evidence import Claim, Evidence, Hit as Hit, bounded_text
+from .retrieval_ranking import normalize as normalize
+
+if TYPE_CHECKING:
+    from .retrieval_catalog import Catalog
+    from .retrieval_index import RetrievalIndex
 
 MAX_INDEX_CLAIMS = 200
 MAX_INDEX_ROWS = 500
 MAX_HITS = 50
-
-
-def normalize(value: str) -> str:
-    return "".join(c for c in unicodedata.normalize("NFKD", value.casefold())
-                   if not unicodedata.combining(c))
 
 
 def allowed(evidence: Evidence, context: Context, action: str) -> bool:
@@ -32,7 +34,14 @@ def _rank(db: sqlite3.Connection, words: list[str], hits: tuple[Hit, ...], limit
 
 
 def search(query: str, claims: tuple[Claim, ...], context: Context, *, limit: int = 5,
-           version: str | None = None) -> tuple[Hit, ...]:
+           version: str | None = None, index: RetrievalIndex | None = None,
+           catalog: Catalog | None = None) -> tuple[Hit, ...]:
+    if index is not None:
+        from .retrieval_index import Filters
+
+        if catalog is None:
+            raise ValueError("reviewed_catalog_required")
+        return index.query(query, claims, context, catalog, filters=Filters(version=version), limit=limit).hits
     if type(limit) is not int or not 1 <= limit <= MAX_HITS or len(claims) > MAX_INDEX_CLAIMS:
         raise ValueError("query_limit")
     if query == "" or (type(query) is str and not query.strip() and len(query) <= 1024):
@@ -62,3 +71,13 @@ def search(query: str, claims: tuple[Claim, ...], context: Context, *, limit: in
             ))
         ranked = _rank(db, words, considered, limit)
         return authority._issue_ranked(context, epoch, considered, ranked)
+
+
+def inspect_candidates(evidence: tuple[Evidence, ...], context: Context) -> tuple[Evidence, ...]:
+    """Reviewer inspection stays outside answer indexes and does not issue hits."""
+    if len(evidence) > 100:
+        raise ValueError("inspection_limit")
+    if context.role != "rights_reviewer":
+        return ()
+    with context.authority.snapshot():
+        return tuple(item for item in evidence if context.authority.allows(context, item, "inspect"))
