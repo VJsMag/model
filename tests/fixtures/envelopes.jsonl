@@ -1,0 +1,2 @@
+{"id":"fixture-1","kind":"candidate","schema_version":1,"source_ref":"synthetic-source","revision":"r1","access":"internal","rights":"unknown","review":"pending","test_status":"not_executed","payload":{"observed_at":"2026-01-01T00:00:00Z","label":"Sónar"}}
+{"id":"fixture-2","kind":"candidate","schema_version":1,"source_ref":"synthetic-source","revision":"r2","access":"public","rights":"granted","review":"approved","test_status":"simulated","payload":{"observed_at":"2026-01-02T00:00:00Z","label":"Synthetic routing"}}

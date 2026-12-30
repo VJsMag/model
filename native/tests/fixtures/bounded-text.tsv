@@ -1,0 +1,8 @@
+6	53c3b36e6172	ok
+5	53c3b36e6172	record_size
+1	ff	invalid_utf8
+0	ff	record_size
+0		ok
+3	efbbbf	ok
+2	c3	invalid_utf8
+4	f09f92a1	ok

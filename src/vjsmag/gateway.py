@@ -19,7 +19,9 @@ def answer(hits: tuple[Hit, ...], context: Context, *, task: str = "text",
         return Answer("unsupported_modality", "", ())
     if not 1 <= max_chars <= 16000:
         return Answer("invalid_budget", "", ())
-    result, ids, used = [], [], 0
+    result: list[str] = []
+    ids: list[str] = []
+    used = 0
     for hit in hits:
         if not (allowed(hit.evidence, context, "retrieve") and allowed(hit.evidence, context, "infer")):
             # Mixed-scope requests are not partially routed.

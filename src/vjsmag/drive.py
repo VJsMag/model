@@ -1,6 +1,6 @@
 """Read-only inventory via an injected scoped Drive client. No credentials in code."""
 from dataclasses import dataclass
-from typing import Protocol
+from typing import Protocol, TypedDict
 import csv
 import io
 
@@ -24,7 +24,9 @@ def inventory(client: InventoryClient, root: str, *, max_items: int = 10000,
     """Traverse direct parent relationships only; shortcuts never followed."""
     if not root.strip() or max_items < 1 or max_pages < 1:
         raise ValueError("invalid_limits")
-    pending, visited, items = [root], set(), {}
+    pending = [root]
+    visited: set[str] = set()
+    items: dict[str, Item] = {}
     pages = 0
     while pending:
         parent = pending.pop()
@@ -32,7 +34,7 @@ def inventory(client: InventoryClient, root: str, *, max_items: int = 10000,
             continue
         visited.add(parent)
         token = None
-        tokens = set()
+        tokens: set[str | None] = set()
         while True:
             pages += 1
             if pages > max_pages or token in tokens:
@@ -62,15 +64,23 @@ def diff(previous: dict[str, Item], current: dict[str, Item]) -> dict[str, tuple
     }
 
 
+class CandidateRow(TypedDict):
+    row: int
+    candidate: dict[str, str]
+    review: str
+    rights: str
+    test_status: str
+
+
 def candidate_rows(raw: bytes, *, delimiter: str = ",", max_bytes: int = 1_048_576,
-                   max_rows: int = 10000) -> tuple[dict, ...]:
+                   max_rows: int = 10000) -> tuple[CandidateRow, ...]:
     """Content stays untrusted; producer cannot supply approval or test status."""
     if len(raw) > max_bytes or delimiter not in {",", "\t"}:
         raise ValueError("invalid_input")
     reader = csv.DictReader(io.StringIO(raw.decode("utf-8-sig"), newline=""), delimiter=delimiter, strict=True)
     if not reader.fieldnames or len(set(reader.fieldnames)) != len(reader.fieldnames):
         raise ValueError("invalid_headers")
-    out = []
+    out: list[CandidateRow] = []
     for row_number, row in enumerate(reader, 2):
         if len(out) >= max_rows or None in row or None in row.values():
             raise ValueError("invalid_row")

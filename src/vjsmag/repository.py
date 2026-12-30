@@ -37,7 +37,7 @@ def snapshot(root: Path, revision: str, *, max_files: int=2000,
         raise ValueError("immutable_revision_required")
     directory=root.resolve(strict=True)
     records=_git(directory,["ls-tree","-r","-z",revision],2_000_000).split(b"\0")
-    result=[]
+    result: list[Blob] = []
     total=0
     for row in records:
         if not row:
