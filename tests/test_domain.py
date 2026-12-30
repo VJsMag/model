@@ -1,12 +1,15 @@
 import unittest
+from dataclasses import replace
 from datetime import date
 from fractions import Fraction
 from hashlib import sha256
-from vjsmag.domain import *
+from vjsmag.domain import (
+    Guide, Port, Release, Segment, guide_status, segments_valid, signal_status, story_type, version_key,
+)
 from vjsmag.editorial import Draft, brief
 from vjsmag.archive import Capture, restoration_status
-from vjsmag.graph import Edge, materialize
-from vjsmag.retrieval import search, Context
+from vjsmag.graph import Edge, GraphApproval, materialize
+from vjsmag.retrieval import search
 from test_core import fixture
 
 
@@ -30,13 +33,16 @@ class Domain(unittest.TestCase):
         self.assertEqual(guide_status(guide,date(2026,1,1),"1"),"not_executed")
 
     def test_editorial_and_graph_and_archive(self):
-        e,c,r,ctx=fixture()
-        hits=search("Sonar",(c,),{e.id:e},(r,),ctx)
+        e,c,_=fixture()
+        edge=Edge("a","uses","b",e.id)
+        _,_,ctx=fixture(graph_approvals=frozenset({GraphApproval(edge, c.digest)}))
+        hits=search("Sonar",(c,),ctx)
         self.assertEqual(brief("example",hits,ctx).status,"proposal_only")
         self.assertEqual(Draft("1","old",(e.id,)).revise("2","new").cited_ids,())
-        edge=Edge("a","uses","b",e.id)
-        self.assertEqual(materialize(frozenset({"a","b"}),(edge,),{e.id:e},ctx,frozenset({edge})),(edge,))
-        revoked=Context(ctx.role,ctx.purpose,ctx.now,ctx.grants,frozenset({e.source_ref}))
-        self.assertEqual(materialize(frozenset({"a","b"}),(edge,),{e.id:e},revoked,frozenset({edge})),())
+        nodes = frozenset({"a", "b"})
+        self.assertEqual(materialize(nodes, (edge,), hits, ctx), (edge,))
+        self.assertEqual(materialize(nodes, (replace(edge, predicate="invented"),), hits, ctx), ())
+        ctx.authority.revoke_source(e.source_ref)
+        self.assertEqual(materialize(nodes, (edge,), hits, ctx),())
         cap=Capture("https://example.invalid","2026",None,sha256(b"example").hexdigest())
         self.assertEqual(restoration_status(cap,b"different"),"changed")

@@ -34,8 +34,8 @@ class Foundation(unittest.TestCase):
                 list(records(file))
 
     def test_policy_denies_unknown_and_external(self):
-        g = Grant("s", "r", "editor", "research", "retrieve", NOW + timedelta(days=1), True)
-        context = dict(source_ref="s", revision="r", access="restricted", role="editor",
+        g = Grant("s", "r", "fixture", "editor", "research", "retrieve", NOW + timedelta(days=1), True)
+        context = dict(source_ref="s", revision="r", access="restricted", principal="fixture", role="editor",
                        purpose="research", action="retrieve", destination="local", now=NOW)
         self.assertFalse(decide(**context).allowed)
         self.assertTrue(decide(**context, grants=(g,)).allowed)
@@ -48,7 +48,7 @@ class Foundation(unittest.TestCase):
         b = Evidence("s", "r", "line 2", "different", "public", "1")
         self.assertNotEqual(a.id, b.id)
         c = Claim("c", "synthetic", "fact", "1")
-        rs = (Review("c", a.id, "supported", True, "fixture"),)
+        rs = (Review(c.digest, a.id, a.revision, "supported", "fixture"),)
         self.assertEqual(verdict(c, {a.id:a}, rs)[0], "supported")
         self.assertEqual(verdict(c, {a.id:a}, rs, frozenset({"s"}))[0], "insufficient_evidence")
-        self.assertEqual(verdict(c, {a.id:a,b.id:b}, rs + (Review("c",b.id,"contradicted",True,"fixture"),))[0], "conflict")
+        self.assertEqual(verdict(c, {a.id:a,b.id:b}, rs + (Review(c.digest,b.id,b.revision,"contradicted","fixture"),))[0], "conflict")

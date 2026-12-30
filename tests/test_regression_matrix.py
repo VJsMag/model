@@ -1,23 +1,18 @@
 """60 development regressions across five families. Not blind or production evaluations."""
 import unittest
 from dataclasses import replace
-from datetime import timedelta
 from fractions import Fraction
 from vjsmag.editorial import exact_quote
 from vjsmag.domain import Port, Segment, signal_status, segments_valid
-from vjsmag.retrieval import search, Context
-from vjsmag.gateway import answer
+from vjsmag.retrieval import search
 from vjsmag.preview import inspect_html
-from vjsmag.evidence import Evidence, Review
 from test_core import fixture
 
 
 class Matrix(unittest.TestCase):
     def test_editorial_12(self):
-        e,c,r,ctx=fixture()
-        quote_grant=replace(ctx.grants[0],action="quote")
-        ctx=replace(ctx,grants=ctx.grants+(quote_grant,))
-        hit=search("Sonar",(c,),{e.id:e},(r,),ctx)[0]
+        _,c,ctx=fixture()
+        hit=search("Sonar",(c,),ctx)[0]
         cases=[("Sónar","literal_match_requires_editor"),("synthetic","literal_match_requires_editor"),
                ("slate","literal_match_requires_editor"),("Sónar synthetic slate","literal_match_requires_editor"),
                ("Sonar","not_literal_match"),("SLATE","not_literal_match"),("invented","not_literal_match"),
@@ -46,13 +41,13 @@ class Matrix(unittest.TestCase):
                 self.assertEqual(signal_status(a,b)[0],expected)
 
     def test_search_12(self):
-        e,c,r,ctx=fixture()
+        _,c,ctx=fixture()
         cases=[("Sónar",True),("Sonar",True),("SONAR",True),("slate",True),("synthetic",True),
                ("Sonar slate",True),("slate sonar",True),("missing",False),("",False),("???",False),
                ("Sonar missing",False),("unrelated",False)]
         for query,expected in cases:
             with self.subTest(query=query):
-                self.assertEqual(bool(search(query,(c,),{e.id:e},(r,),ctx)),expected)
+                self.assertEqual(bool(search(query,(c,),ctx)),expected)
 
     def test_engineering_12(self):
         cases=[("<h1>A</h1>",()),("<h1>A</h1><h1>B</h1>",("h1_count",)),

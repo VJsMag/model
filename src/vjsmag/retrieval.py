@@ -1,11 +1,16 @@
-"""Ephemeral FTS5 baseline. Authorization occurs before indexing and after ranking."""
-from dataclasses import dataclass
-from datetime import datetime
+"""Ephemeral FTS5 with authorization before indexing and after ranking."""
+
 import re
 import sqlite3
 import unicodedata
-from .evidence import Evidence, Claim, Review, verdict
-from .policy import Grant, decide
+from contextlib import closing
+
+from .authority import Context as Context
+from .evidence import Claim, Evidence, Hit as Hit, bounded_text
+
+MAX_INDEX_CLAIMS = 200
+MAX_INDEX_ROWS = 500
+MAX_HITS = 50
 
 
 def normalize(value: str) -> str:
@@ -13,58 +18,47 @@ def normalize(value: str) -> str:
                    if not unicodedata.combining(c))
 
 
-@dataclass(frozen=True)
-class Context:
-    role: str
-    purpose: str
-    now: datetime
-    grants: tuple[Grant, ...]
-    revoked: frozenset[str] = frozenset()
+def allowed(evidence: Evidence, context: Context, action: str) -> bool:
+    return context.authority.allows(context, evidence, action)
 
 
-@dataclass(frozen=True)
-class Hit:
-    claim: Claim
-    evidence: Evidence
+def _rank(db: sqlite3.Connection, words: list[str], hits: tuple[Hit, ...], limit: int) -> tuple[Hit, ...]:
+    expression = " AND ".join('"' + word + '"' for word in words)
+    ranked = db.execute(
+        "SELECT rowid FROM idx WHERE idx MATCH ? ORDER BY bm25(idx), rowid LIMIT ?",
+        (expression, limit),
+    ).fetchall()
+    return tuple(hits[index - 1] for (index,) in ranked)
 
 
-def allowed(e: Evidence, context: Context, action: str) -> bool:
-    return decide(source_ref=e.source_ref, revision=e.revision, access=e.access,
-                  role=context.role, purpose=context.purpose, action=action,
-                  destination="local", now=context.now, grants=context.grants,
-                  revoked=e.source_ref in context.revoked).allowed
-
-
-def search(query: str, claims: tuple[Claim, ...], evidence: dict[str, Evidence],
-           reviews: tuple[Review, ...], context: Context, *, limit: int = 5,
+def search(query: str, claims: tuple[Claim, ...], context: Context, *, limit: int = 5,
            version: str | None = None) -> tuple[Hit, ...]:
-    if not 1 <= limit <= 50 or len(query) > 1024:
+    if type(limit) is not int or not 1 <= limit <= MAX_HITS or len(claims) > MAX_INDEX_CLAIMS:
+        raise ValueError("query_limit")
+    if query == "" or (type(query) is str and not query.strip() and len(query) <= 1024):
+        return ()
+    if not bounded_text(query, 1024):
         raise ValueError("query_limit")
     words = re.findall(r"[^\W_]+", normalize(query), re.UNICODE)
     if not words:
         return ()
-    # Review conflicts are checked against all policy-permitted evidence, not just lexical matches.
-    permitted = {k:e for k,e in evidence.items() if k == e.id and allowed(e, context, "retrieve")
-                 and allowed(e, context, "index")}
-    hits = []
-    with sqlite3.connect(":memory:") as db:
-        db.execute("CREATE VIRTUAL TABLE idx USING fts5(body)")
-        for c in claims:
-            if version is not None and c.version != version:
-                continue
-            status, ids = verdict(c, permitted, reviews, context.revoked)
-            # If a human review exists but is inaccessible, fail closed rather than ignore possible conflict.
-            if any(r.claim_id == c.id and r.human_reviewed and r.evidence_id not in permitted
-                   for r in reviews):
-                continue
-            if status != "supported":
-                continue
-            for key in ids:
-                e = permitted[key]
-                hits.append(Hit(c, e))
-                db.execute("INSERT INTO idx(rowid,body) VALUES (?,?)",
-                           (len(hits), normalize(c.text + " " + e.passage)))
-        expression = " AND ".join('"' + word + '"' for word in words)
-        ranked = db.execute("SELECT rowid FROM idx WHERE idx MATCH ? ORDER BY bm25(idx), rowid LIMIT ?",
-                            (expression, limit)).fetchall()
-    return tuple(hits[i-1] for (i,) in ranked if allowed(hits[i-1].evidence, context, "retrieve"))
+    authority = context.authority
+    with closing(sqlite3.connect(":memory:")) as db:
+        with authority.snapshot() as epoch:
+            hits: list[Hit] = []
+            for claim in claims:
+                if type(claim) is not Claim or (version is not None and claim.version != version):
+                    continue
+                hits.extend(Hit(claim, item) for item in authority.indexable(context, claim))
+                if len(hits) > MAX_INDEX_ROWS:
+                    raise ValueError("index_limit")
+            considered = tuple(hits)
+            if not considered or not authority._indexable_batch(context, considered):
+                return ()
+            db.execute("CREATE VIRTUAL TABLE idx USING fts5(body)")
+            db.executemany("INSERT INTO idx(rowid,body) VALUES (?,?)", (
+                (index, normalize(hit.evidence.passage))
+                for index, hit in enumerate(considered, start=1)
+            ))
+        ranked = _rank(db, words, considered, limit)
+        return authority._issue_ranked(context, epoch, considered, ranked)
