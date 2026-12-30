@@ -1,0 +1,464 @@
+"""Durable local evidence, rights and downstream dependency decisions."""
+
+from __future__ import annotations
+
+from collections.abc import Callable, Mapping
+from dataclasses import asdict, dataclass
+from datetime import datetime, timezone
+from enum import StrEnum
+from pathlib import Path
+from typing import Any
+
+from ._journal_store import Entry, Store, encode
+from .evidence import stable_id
+from .lineage import (
+    ClaimKind, ClaimRevision, ClaimScope, EvidenceDecision, EvidenceRecord, Finding,
+    Locator, LocatorKind, RevisionKey, Review, SourceKind, SourceRevision,
+    authority_rank, has_scoped_authority, text,
+)
+from .rights import (
+    Consent, MediaKind, MediaRevision, RightsDecision, RightsFinding, RightsGrant,
+    RightsRequest, RightsScope, Use,
+)
+
+
+class ReviewerRole(StrEnum):
+    EVIDENCE = "evidence"
+    RIGHTS = "rights"
+
+
+class ArtifactKind(StrEnum):
+    DRAFT = "draft"
+    TUTORIAL = "tutorial"
+    QUOTE = "quote"
+    SUGGESTION = "suggestion"
+    TRANSCRIPT = "transcript"
+    INDEX = "index"
+
+
+@dataclass(frozen=True, order=True)
+class ArtifactRevision:
+    kind: ArtifactKind
+    key: RevisionKey
+
+    def __post_init__(self) -> None:
+        if type(self.kind) is not ArtifactKind:
+            raise ValueError("invalid_artifact_kind")
+
+
+@dataclass(frozen=True)
+class Citation:
+    evidence_id: str
+    source: RevisionKey
+    reference: str
+    snapshot_sha256: str
+    locator: Locator
+    authority: SourceKind
+
+
+@dataclass(frozen=True)
+class Decision[T]:
+    id: str
+    assessment: T
+
+
+@dataclass(frozen=True, order=True)
+class Invalidation:
+    artifact: ArtifactRevision
+    decision_id: str
+    reasons: tuple[str, ...]
+
+
+def _utcnow() -> datetime:
+    return datetime.now(timezone.utc)
+
+
+class DecisionJournal:
+    """The host supplies authenticated human reviewer identities and their current roles."""
+
+    def __init__(
+        self, root: Path, *, reviewers: Mapping[str, frozenset[ReviewerRole]],
+        clock: Callable[[], datetime] = _utcnow,
+    ) -> None:
+        self._reviewers = {actor: frozenset(roles) for actor, roles in reviewers.items()}
+        for actor, roles in self._reviewers.items():
+            text(actor, limit=256)
+            if any(type(role) is not ReviewerRole for role in roles):
+                raise ValueError("invalid_reviewer_role")
+        self._clock = clock
+        self._store = Store(root)
+
+    def __enter__(self) -> DecisionJournal:
+        return self
+
+    def __exit__(self, *_: object) -> None:
+        self.close()
+
+    def close(self) -> None:
+        self._store.db.close()
+
+    def _has_role(self, actor: str, role: ReviewerRole) -> bool:
+        return role in self._reviewers.get(actor, frozenset())
+
+    def _require(self, actor: str, role: ReviewerRole) -> None:
+        if not self._has_role(actor, role):
+            raise PermissionError("reviewer_not_authorized")
+
+    def _revision(
+        self, kind: str, key: RevisionKey, supersedes: str | None, record: dict[str, Any],
+        actor: str, now: datetime, reason: str | None, rollback_to: str | None = None,
+    ) -> None:
+        data = {"record": record, "reason": reason, "rollback_to": rollback_to}
+        if self._store.get(kind, key.id) is None:
+            current = self._store.latest(kind, key.series)
+            predecessor = current.data["record"]["key"]["revision"] if current else None
+            if supersedes != predecessor:
+                raise ValueError("current_predecessor_required")
+            if current is not None and reason is None:
+                raise ValueError("correction_reason_required")
+            if reason is not None:
+                text(reason)
+        self._store.append(kind, key.id, key.series, actor, now, data)
+
+    def add_source(self, source: SourceRevision, *, reviewer: str, reason: str | None = None) -> None:
+        self._require(reviewer, ReviewerRole.EVIDENCE)
+        with self._store.transaction(self._clock()) as now:
+            if self._store.get("source_withdrawal", source.key.series):
+                raise ValueError("source_withdrawn")
+            self._revision("source", source.key, source.supersedes, asdict(source), reviewer, now, reason)
+
+    def _source_problem(self, source: RevisionKey) -> str | None:
+        if self._store.get("source_withdrawal", source.series):
+            return "source_withdrawn"
+        current = self._store.latest("source", source.series)
+        if current is None or self._store.get("source", source.id) is None:
+            return "source_unknown"
+        return "source_superseded" if current.key != source.id else None
+
+    def withdraw_source(self, source: RevisionKey, *, reviewer: str, reason: str) -> None:
+        self._require(reviewer, ReviewerRole.EVIDENCE)
+        text(reason)
+        with self._store.transaction(self._clock()) as now:
+            if self._store.get("source", source.id) is None:
+                raise ValueError("source_unknown")
+            self._store.append("source_withdrawal", source.series, source.series, reviewer, now, {
+                "source": asdict(source), "reason": reason,
+            })
+
+    def add_evidence(self, evidence: EvidenceRecord, *, reviewer: str) -> str:
+        self._require(reviewer, ReviewerRole.EVIDENCE)
+        key = evidence.key
+        with self._store.transaction(self._clock()) as now:
+            problem = self._source_problem(key.source)
+            if problem is not None:
+                raise ValueError(problem)
+            self._store.append("evidence", key.id, key.source.id, reviewer, now, asdict(evidence))
+        return key.id
+
+    def _citation(self, evidence: Entry) -> Citation | None:
+        source_key = RevisionKey(**evidence.data["key"]["source"])
+        source = self._store.get("source", source_key.id)
+        if source is None or self._source_problem(source_key):
+            return None
+        record = source.data["record"]
+        location = evidence.data["locator"]
+        return Citation(
+            evidence.key, source_key, record["reference"], record["snapshot_sha256"],
+            Locator(LocatorKind(location["kind"]), location["anchor"], location["start"],
+                    location["end"], location["page"]),
+            SourceKind(record["kind"]),
+        )
+
+    def citation(self, evidence_id: str) -> Citation | None:
+        """Resolve active provenance inside the local control channel."""
+        with self._store.transaction(self._clock()):
+            evidence = self._store.get("evidence", evidence_id)
+            return self._citation(evidence) if evidence else None
+
+    def add_claim(
+        self, claim: ClaimRevision, *, reviewer: str, reason: str | None = None,
+        rollback_to: str | None = None,
+    ) -> None:
+        self._require(reviewer, ReviewerRole.EVIDENCE)
+        with self._store.transaction(self._clock()) as now:
+            record = asdict(claim)
+            if rollback_to is not None:
+                old_key = RevisionKey(claim.key.namespace, claim.key.identifier, rollback_to)
+                target = self._store.get("claim", old_key.id)
+                comparable = {key: value for key, value in record.items() if key not in {"key", "supersedes"}}
+                if (
+                    target is None or claim.supersedes is None or rollback_to == claim.supersedes
+                    or any(target.data["record"][key] != value for key, value in comparable.items())
+                ):
+                    raise ValueError("invalid_correction_rollback")
+            self._revision("claim", claim.key, claim.supersedes, record, reviewer, now, reason, rollback_to)
+
+    def add_review(self, review: Review, *, reviewer: str) -> None:
+        self._require(reviewer, ReviewerRole.EVIDENCE)
+        with self._store.transaction(self._clock()) as now:
+            claim = self._store.latest("claim", review.claim.series)
+            evidence = self._store.get("evidence", review.evidence_id)
+            if claim is None or claim.key != review.claim.id or evidence is None:
+                raise ValueError("current_claim_and_evidence_required")
+            source_key = RevisionKey(**evidence.data["key"]["source"])
+            problem = self._source_problem(source_key)
+            if problem is not None:
+                raise ValueError(problem)
+            source = self._store.get("source", source_key.id)
+            assert source is not None
+            version = claim.data["record"]["product_version"]
+            if version is not None and version != source.data["record"]["product_version"]:
+                raise ValueError("product_version_mismatch")
+            self._store.append("review", review.id, review.claim.id, reviewer, now, asdict(review))
+
+    def _withdraw(self, kind: str, key: str, actor: str, role: ReviewerRole, reason: str) -> None:
+        self._require(actor, role)
+        text(reason)
+        with self._store.transaction(self._clock()) as now:
+            record = self._store.get(kind, key)
+            if record is None:
+                raise ValueError("unknown_record")
+            self._store.append(f"{kind}_withdrawal", key, record.subject, actor, now, {"reason": reason})
+
+    def withdraw_review(self, review_id: str, *, reviewer: str, reason: str) -> None:
+        self._withdraw("review", review_id, reviewer, ReviewerRole.EVIDENCE, reason)
+
+    def _evaluate_claim(self, claim_id: str) -> EvidenceDecision:
+        claim = self._store.get("claim", claim_id)
+        if claim is None:
+            return EvidenceDecision("abstain", "claim_unknown")
+        head = self._store.latest("claim", claim.subject)
+        if head is None or head.key != claim_id:
+            return EvidenceDecision("abstain", "claim_superseded")
+        record = claim.data["record"]
+        if record["kind"] == ClaimKind.UNVERIFIED_ASSERTION:
+            return EvidenceDecision("abstain", "unverified_assertion")
+        all_reviews = self._store.entries("review", claim_id)
+        active = sorted(
+            (review for review in all_reviews if not self._store.get("review_withdrawal", review.key)),
+            key=lambda review: review.key,
+        )
+        if not active:
+            return EvidenceDecision("abstain", "review_withdrawn" if all_reviews else "review_missing")
+        supports: set[tuple[int, str]] = set()
+        contradicts: set[tuple[int, str]] = set()
+        scope = ClaimScope(record["scope"])
+        scoped_support = False
+        for review in active:
+            if not self._has_role(review.actor, ReviewerRole.EVIDENCE):
+                return EvidenceDecision("abstain", "reviewer_unavailable")
+            evidence = self._store.get("evidence", review.data["evidence_id"])
+            if evidence is None:
+                return EvidenceDecision("abstain", "evidence_missing")
+            problem = self._source_problem(RevisionKey(**evidence.data["key"]["source"]))
+            if problem:
+                return EvidenceDecision("abstain", problem)
+            citation = self._citation(evidence)
+            assert citation is not None
+            ranked = (authority_rank(citation.authority, scope), evidence.key)
+            if review.data["finding"] == Finding.SUPPORTS:
+                supports.add(ranked)
+                scoped_support |= has_scoped_authority(citation.authority, scope)
+            elif review.data["finding"] == Finding.CONTRADICTS:
+                contradicts.add(ranked)
+        review_ids = tuple(item.key for item in active)
+        positive = tuple(key for _, key in sorted(supports))
+        negative = tuple(key for _, key in sorted(contradicts))
+        if negative:
+            status = "conflict" if positive else "contradicted"
+            return EvidenceDecision(status, "contradictory_evidence", positive, negative, review_ids)
+        if not positive or any(item.data["finding"] == Finding.INSUFFICIENT for item in active):
+            return EvidenceDecision("abstain", "insufficient_review", reviews=review_ids)
+        if record["kind"] == ClaimKind.FACT and not scoped_support:
+            return EvidenceDecision("abstain", "source_authority_insufficient", reviews=review_ids)
+        return EvidenceDecision("supported", "reviewed_evidence", positive, (), review_ids)
+
+    def _decision(
+        self, kind: str, subject: str, request: dict[str, Any], assessment: object, now: datetime,
+    ) -> str:
+        data = {"type": kind, "request": request, "assessment": assessment}
+        key = stable_id("decision-v1", now.isoformat(), encode(data))
+        self._store.append("decision", key, subject, "assessment", now, data)
+        return key
+
+    def assess_claim(self, claim: RevisionKey) -> Decision[EvidenceDecision]:
+        with self._store.transaction(self._clock()) as now:
+            result = self._evaluate_claim(claim.id)
+            key = self._decision("claim", claim.id, {"claim_id": claim.id}, asdict(result), now)
+            return Decision(key, result)
+
+    def add_media(self, media: MediaRevision, *, reviewer: str, reason: str | None = None) -> None:
+        self._require(reviewer, ReviewerRole.RIGHTS)
+        with self._store.transaction(self._clock()) as now:
+            problem = self._source_problem(media.source)
+            if problem:
+                raise ValueError(problem)
+            for component in media.components:
+                head = self._store.latest("media", component.series)
+                if component.series == media.key.series or head is None or head.key != component.id:
+                    raise ValueError("current_distinct_component_required")
+            self._revision("media", media.key, media.supersedes, asdict(media), reviewer, now, reason)
+
+    def add_grant(self, grant: RightsGrant, *, reviewer: str) -> None:
+        self._require(reviewer, ReviewerRole.RIGHTS)
+        if grant.scope.use is Use.TRAIN:
+            raise ValueError("training_disabled")
+        with self._store.transaction(self._clock()) as now:
+            component = self._store.latest("media", grant.component.series)
+            if (
+                component is None or component.key != grant.component.id
+                or grant.holder not in component.data["record"]["holders"]
+            ):
+                raise ValueError("current_holder_required")
+            problem = self._source_problem(RevisionKey(**component.data["record"]["source"]))
+            if problem:
+                raise ValueError(problem)
+            self._store.append("rights_grant", grant.id, grant.component.id, reviewer, now, asdict(grant))
+
+    def withdraw_grant(self, grant_id: str, *, reviewer: str, reason: str) -> None:
+        self._withdraw("rights_grant", grant_id, reviewer, ReviewerRole.RIGHTS, reason)
+
+    @staticmethod
+    def _request(data: dict[str, Any]) -> RightsRequest:
+        scope = data["scope"]
+        return RightsRequest(
+            RevisionKey(**data["component"]),
+            RightsScope(Use(scope["use"]), scope["territory"], scope["platform"], scope["purpose"], scope["article_ref"]),
+            tuple(data["attributions"]), data["disclose_synthetic_origin"],
+        )
+
+    def _holder_grants(
+        self, request: RightsRequest, component_id: str, holder: str, now: datetime,
+    ) -> tuple[tuple[str, ...], tuple[str, ...]]:
+        scoped = [
+            event for event in self._store.entries("rights_grant", component_id)
+            if event.data["holder"] == holder and event.data["scope"] == asdict(request.scope)
+        ]
+        reasons: set[str] = set()
+        allows: list[str] = []
+        denied = False
+        for event in scoped:
+            if self._store.get("rights_grant_withdrawal", event.key):
+                reasons.add("permission_withdrawn")
+                continue
+            grant = event.data
+            if now >= datetime.fromisoformat(grant["expires_at"]):
+                reasons.add("permission_expired")
+            elif now < datetime.fromisoformat(grant["starts_at"]):
+                reasons.add("permission_not_started")
+            elif grant["consent"] == Consent.DENY:
+                denied = True
+            elif not self._has_role(event.actor, ReviewerRole.RIGHTS):
+                reasons.add("rights_reviewer_unavailable")
+            else:
+                allows.append(event.key)
+                if grant["restrictions"]:
+                    reasons.add("restrictions_require_review")
+                if grant["attribution"] and grant["attribution"] not in request.attributions:
+                    reasons.add("attribution_missing")
+        if denied:
+            return (), ("permission_denied",)
+        if not allows:
+            return (), tuple(sorted(reasons)) or ("permission_missing",)
+        conditions = reasons & {"restrictions_require_review", "attribution_missing"}
+        return tuple(sorted(allows)), tuple(sorted(conditions))
+
+    def _evaluate_rights(self, request: RightsRequest, now: datetime) -> RightsDecision:
+        if request.scope.use is Use.TRAIN:
+            return RightsDecision(False, findings=(RightsFinding(request.component.id, "training_disabled"),))
+        pending = [request.component]
+        seen: set[str] = set()
+        grants: set[str] = set()
+        findings: set[RightsFinding] = set()
+        while pending:
+            key = pending.pop()
+            if key.id in seen:
+                continue
+            if len(seen) >= 256:
+                return RightsDecision(False, findings=(RightsFinding(request.component.id, "component_limit"),))
+            seen.add(key.id)
+            component = self._store.get("media", key.id)
+            head = self._store.latest("media", key.series)
+            if component is None or head is None or head.key != key.id:
+                findings.add(RightsFinding(key.id, "component_unknown" if component is None else "component_superseded"))
+                continue
+            record = component.data["record"]
+            problem = self._source_problem(RevisionKey(**record["source"]))
+            if problem:
+                findings.add(RightsFinding(key.id, problem))
+                continue
+            embargo = record["embargo_until"]
+            if embargo and now < datetime.fromisoformat(embargo):
+                findings.add(RightsFinding(key.id, "embargoed"))
+            if request.scope.use is Use.REPRODUCE:
+                if record["kind"] in {MediaKind.ARTWORK, MediaKind.FOOTAGE, MediaKind.DERIVATIVE} and not record[
+                    "alternative_description"
+                ]:
+                    findings.add(RightsFinding(key.id, "alternative_description_missing"))
+                if record["synthetic"] and not request.disclose_synthetic_origin:
+                    findings.add(RightsFinding(key.id, "synthetic_disclosure_missing"))
+            if not record["holders"]:
+                findings.add(RightsFinding(key.id, "holder_unknown"))
+            for holder in record["holders"]:
+                matches, reasons = self._holder_grants(request, key.id, holder, now)
+                grants.update(matches)
+                findings.update(RightsFinding(key.id, reason) for reason in reasons)
+            pending.extend(RevisionKey(**part) for part in record["components"])
+        return RightsDecision(not findings, tuple(sorted(grants)) if not findings else (), tuple(sorted(findings)))
+
+    def assess_rights(self, request: RightsRequest) -> Decision[RightsDecision]:
+        with self._store.transaction(self._clock()) as now:
+            result = self._evaluate_rights(request, now)
+            key = self._decision("rights", request.component.id, asdict(request), asdict(result), now)
+            return Decision(key, result)
+
+    def _invalid_reasons(self, key: str, now: datetime) -> tuple[str, ...]:
+        event = self._store.get("decision", key)
+        if event is None:
+            return ("decision_unknown",)
+        previous = event.data["assessment"]
+        if event.data["type"] == "claim":
+            if previous["status"] != "supported":
+                return ("decision_not_usable",)
+            claim = self._evaluate_claim(event.data["request"]["claim_id"])
+            if claim.status != "supported":
+                return (claim.reason,)
+            return ("evidence_basis_changed",) if encode(asdict(claim)) != encode(previous) else ()
+        if not previous["permitted"]:
+            return ("decision_not_usable",)
+        rights = self._evaluate_rights(self._request(event.data["request"]), now)
+        if not rights.permitted:
+            return tuple(sorted({finding.reason for finding in rights.findings}))
+        return ("rights_basis_changed",) if encode(asdict(rights)) != encode(previous) else ()
+
+    def track(self, artifact: ArtifactRevision, decisions: tuple[str, ...], *, reviewer: str) -> None:
+        self._require(reviewer, ReviewerRole.EVIDENCE)
+        dependencies = tuple(sorted(set(decisions)))
+        if not dependencies:
+            raise ValueError("decision_required")
+        key = stable_id("artifact-v1", artifact.kind, artifact.key.id)
+        with self._store.transaction(self._clock()) as now:
+            if any(self._invalid_reasons(item, now) for item in dependencies):
+                raise ValueError("current_decision_required")
+            self._store.append("artifact", key, artifact.key.series, reviewer, now, {
+                "artifact": asdict(artifact), "decisions": dependencies,
+            })
+
+    def invalidations(self) -> tuple[Invalidation, ...]:
+        with self._store.transaction(self._clock()) as now:
+            invalidated = []
+            reasons: dict[str, tuple[str, ...]] = {}
+            for entry in self._store.entries("artifact"):
+                data = entry.data["artifact"]
+                artifact = ArtifactRevision(ArtifactKind(data["kind"]), RevisionKey(**data["key"]))
+                for decision in entry.data["decisions"]:
+                    if decision not in reasons:
+                        reasons[decision] = self._invalid_reasons(decision, now)
+                    if reasons[decision]:
+                        invalidated.append(Invalidation(artifact, decision, reasons[decision]))
+            return tuple(sorted(invalidated))
+
+    def history(self, *, after: int = 0, limit: int = 100) -> tuple[Entry, ...]:
+        if type(after) is not int or after < 0 or type(limit) is not int or not 1 <= limit <= 1000:
+            raise ValueError("invalid_history_range")
+        return self._store.history(after, limit)
