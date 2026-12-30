@@ -1,7 +1,7 @@
 """Proposal-only editorial tools. No publication or automated editorial clearance."""
 from dataclasses import dataclass
 from .gateway import answer
-from .retrieval import Hit, Context, allowed
+from .retrieval import Hit, Context
 
 
 @dataclass(frozen=True)
@@ -21,9 +21,10 @@ def brief(topic: str, hits: tuple[Hit,...], context: Context) -> Brief:
 
 
 def exact_quote(quote: str, hit: Hit, context: Context) -> str:
-    if not quote.strip() or not allowed(hit.evidence,context,"quote"):
-        return "insufficient_evidence"
-    return "literal_match_requires_editor" if quote in hit.evidence.passage else "not_literal_match"
+    with context.authority.snapshot():
+        if not quote.strip() or not context.authority.verify_hits(context, (hit,), ("retrieve", "quote")):
+            return "insufficient_evidence"
+        return "literal_match_requires_editor" if quote in hit.evidence.passage else "not_literal_match"
 
 
 @dataclass(frozen=True)

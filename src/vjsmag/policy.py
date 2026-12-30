@@ -1,24 +1,32 @@
-"""Pure deny-by-default decision layer; trusted grants are supplied separately."""
-from dataclasses import dataclass
-from datetime import datetime
+"""Pure deny-by-default decision table for operator-supplied grants."""
 
-REVISION = "1"
+from dataclasses import dataclass
+from datetime import datetime, timezone
+
+REVISION = "2"
+ACCESS_SCOPES = frozenset({"public", "internal", "embargoed", "restricted"})
 ROLES = {
-    "editor": {"inspect", "index", "retrieve", "infer", "quote", "translate", "preview"},
-    "engineer": {"inspect", "index", "retrieve", "infer"},
-    "rights_reviewer": {"inspect"},
+    "editor": frozenset({
+        "intake", "inspect", "index", "retrieve", "infer", "generate",
+        "review", "quote", "translate", "preview", "export",
+    }),
+    "engineer": frozenset({"intake", "inspect", "index", "retrieve", "infer", "generate"}),
+    "rights_reviewer": frozenset({"inspect"}),
 }
+DESTINATIONS = {"generate": "loopback", "export": "public_export"}
 
 
 @dataclass(frozen=True)
 class Grant:
     source_ref: str
     revision: str
+    principal: str
     role: str
     purpose: str
     action: str
     expires: datetime
-    human_reviewed: bool
+    consent: bool
+    destination: str = "local"
     revoked: bool = False
 
 
@@ -29,18 +37,31 @@ class Decision:
     policy_revision: str = REVISION
 
 
-def decide(*, source_ref: str, revision: str, access: str, role: str,
+def aware(value: datetime) -> bool:
+    return type(value) is datetime and value.tzinfo is not None and value.utcoffset() is not None
+
+
+def decide(*, source_ref: str, revision: str, access: str, principal: str, role: str,
            purpose: str, action: str, destination: str, now: datetime,
            grants: tuple[Grant, ...] = (), revoked: bool = False) -> Decision:
-    if destination != "local" or action not in ROLES.get(role, set()):
-        return Decision(False, "boundary")
-    if access not in {"public", "internal", "embargoed", "restricted"} or revoked:
-        return Decision(False, "scope_or_revocation")
-    if now.tzinfo is None or now.utcoffset() is None or not purpose:
+    scope = (source_ref, revision, principal, role, purpose, action, destination)
+    if not aware(now) or not all(type(item) is str and item.strip() for item in (*scope, access)):
         return Decision(False, "invalid_context")
-    matching = [g for g in grants if (g.source_ref, g.revision, g.role, g.purpose, g.action)
-                == (source_ref, revision, role, purpose, action)]
-    if not matching or any(g.revoked or not g.human_reviewed or g.expires.tzinfo is None
-                           or g.expires.utcoffset() is None or g.expires <= now for g in matching):
+    if action not in ROLES.get(role, frozenset()) or destination != DESTINATIONS.get(action, "local"):
+        return Decision(False, "boundary")
+    if revoked or access not in ACCESS_SCOPES or (destination != "local" and access != "public"):
+        return Decision(False, "scope_or_revocation")
+    matching = [
+        grant for grant in grants if (
+            grant.source_ref, grant.revision, grant.principal, grant.role,
+            grant.purpose, grant.action, grant.destination
+        ) == scope
+    ]
+    if not matching or any(
+        grant.revoked is not False or grant.consent is not True
+        or not aware(grant.expires)
+        or grant.expires.astimezone(timezone.utc) <= now.astimezone(timezone.utc)
+        for grant in matching
+    ):
         return Decision(False, "no_current_grant")
-    return Decision(True, "current_local_grant")
+    return Decision(True, "current_grant")

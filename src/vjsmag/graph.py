@@ -1,7 +1,9 @@
-"""Reviewed graph edges over source evidence; no inferred credit."""
+"""Reviewed graph edges over current, trusted claims and evidence."""
+
 from dataclasses import dataclass
-from .retrieval import Context, allowed
-from .evidence import Evidence
+
+from .authority import Context
+from .evidence import Hit
 
 
 @dataclass(frozen=True, order=True)
@@ -12,10 +14,22 @@ class Edge:
     evidence_id: str
 
 
-def materialize(nodes: frozenset[str], edges: tuple[Edge,...],
-                evidence: dict[str,Evidence], context: Context,
-                approved_edge_ids: frozenset[Edge]) -> tuple[Edge,...]:
-    return tuple(sorted({e for e in edges if e in approved_edge_ids and e.subject in nodes
-                         and e.object in nodes and e.evidence_id in evidence
-                         and evidence[e.evidence_id].id==e.evidence_id
-                         and allowed(evidence[e.evidence_id],context,"retrieve")}))
+@dataclass(frozen=True)
+class GraphApproval:
+    edge: Edge
+    claim_digest: str
+
+
+def materialize(
+    nodes: frozenset[str], edges: tuple[Edge, ...], hits: tuple[Hit, ...], context: Context,
+) -> tuple[Edge, ...]:
+    authority = context.authority
+    with authority.snapshot():
+        if not authority.verify_hits(context, hits, ("retrieve",)):
+            return ()
+        claim_digests = {(hit.evidence.id, hit.claim.digest) for hit in hits}
+        return tuple(sorted({
+            approval.edge for approval in authority.graph_approvals if approval.edge in edges
+            and approval.edge.subject in nodes and approval.edge.object in nodes
+            and (approval.edge.evidence_id, approval.claim_digest) in claim_digests
+        }))
