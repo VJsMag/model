@@ -50,6 +50,8 @@ See the [offline interface and ownership boundaries](docs/offline-interface.md),
 
 See the [signal graph, technical decisions and synthetic rig reports](docs/signal-engineering.md) for audiovisual engineering workflows.
 
+For rights-gated timelines and caption drafts, see the [local media understanding workflow](docs/local-media-understanding.md).
+
 ## Synthetic pilot
 
 ```sh
