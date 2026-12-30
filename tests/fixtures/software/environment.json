@@ -1,0 +1,6 @@
+{
+  "os": "FixtureOS",
+  "os_version": "4.2",
+  "architecture": "fixture64",
+  "deployment": "standalone"
+}
