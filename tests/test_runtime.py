@@ -120,6 +120,25 @@ class Runtime(unittest.TestCase):
 
         self.assertEqual(generate(hits, context, REQUEST, transport=timeout), answer(hits, context))
 
+    def test_expiry_during_prompt_preflight_cannot_release_initial_answer(self):
+        clock = [NOW]
+        _, claim, context = fixture(
+            access="public", route=ROUTE, prompt_approvals=(APPROVAL,), clock=lambda: clock[0],
+        )
+        hits = search("Sonar", (claim,), context)
+
+        def expire(*_):
+            clock[0] += timedelta(days=1)
+            return False
+
+        with (
+            patch("vjsmag.local_runtime._prompt_allowed", side_effect=expire),
+            patch("vjsmag.local_runtime.HTTPConnection") as connect,
+        ):
+            result = generate(hits, context, REQUEST)
+            connect.assert_not_called()
+        self.assertEqual((result.status, result.candidate, result.cited_ids), ("denied", "", ()))
+
     def test_revoked_prompt_source_blocks_selection_of_another_source(self):
         first, claim, context = fixture(access="public", route=ROUTE, prompt_approvals=(APPROVAL,))
         second = replace(first, source_ref="synthetic-other", passage="Sónar alternative source")

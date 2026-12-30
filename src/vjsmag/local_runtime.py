@@ -163,7 +163,7 @@ def generate(
             route is None or not _prompt_allowed(context, request)
             or not authority.verify_hits(context, hits, ("generate",), "loopback")
         ):
-            return baseline
+            return answer(hits, context)
         available = {hit.evidence.id: hit for hit in hits}
         if len(available) > MAX_PROMPT_SOURCES:
             return Answer("context_limit")

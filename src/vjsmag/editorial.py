@@ -13,11 +13,12 @@ class Brief:
 
 
 def brief(topic: str, hits: tuple[Hit,...], context: Context) -> Brief:
-    result = answer(hits,context)
-    if result.status!="extractive_candidate":
-        return Brief("research_required",topic,(),("Which primary source supports the premise?",))
-    return Brief("proposal_only",topic,result.cited_ids,
-                 ("What is the exact edition or revision?", "Which credits are independently confirmed?"))
+    with context.authority.snapshot():
+        result = answer(hits, context)
+        if result.status != "extractive_candidate":
+            return Brief("research_required", topic, (), ("Which primary source supports the premise?",))
+        return Brief("proposal_only", topic, result.cited_ids,
+                     ("What is the exact edition or revision?", "Which credits are independently confirmed?"))
 
 
 def exact_quote(quote: str, hit: Hit, context: Context) -> str:
