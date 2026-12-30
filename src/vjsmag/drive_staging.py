@@ -381,6 +381,13 @@ class Staging:
     def _scan_pending(self) -> bool:
         return self.db.execute("SELECT 1 FROM folders LIMIT 1").fetchone() is not None
 
+    def iter_inventory(self) -> Iterator[Item]:
+        """Inspect IDs and revisions from the last complete scan in private."""
+        if self._scan_pending():
+            return
+        for row in self.db.execute("SELECT item FROM current_files WHERE status != 'withdrawn' ORDER BY id"):
+            yield Item(**json.loads(row["item"]))
+
     def process(self, client: ScopedDrive, plan: Manifest, *, limit: int = 100) -> dict[str, int]:
         self._root(client)
         if type(limit) is not int or not 1 <= limit <= 1000:

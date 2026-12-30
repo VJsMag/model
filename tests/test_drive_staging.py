@@ -83,6 +83,7 @@ class DriveStagingTests(unittest.TestCase):
             with self.assertRaises(DriveUnavailable):
                 db.scan(self.drive)
             self.assertTrue(db.report(self.plan)["scan_pending"])
+            self.assertEqual(tuple(db.iter_inventory()), ())
             self.assertEqual(self.drive.downloads, [])
         self.drive.fail_page = None
         self.drive.calls.clear()
@@ -90,6 +91,7 @@ class DriveStagingTests(unittest.TestCase):
             result = db.scan(self.drive)
             self.assertEqual(result["new"], 3)
             self.assertEqual(self.drive.calls, [((), "resume"), (("synthetic-folder",), None)])
+            self.assertIn(self.drive.file, tuple(db.iter_inventory()))
             self.assertEqual(db.report(self.plan)["external_reported_rows"], 70)
             self.assertEqual(db.report(self.plan)["distinct_record_ids"], 0)
 

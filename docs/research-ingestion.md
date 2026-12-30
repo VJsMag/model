@@ -21,9 +21,10 @@ python3.12 -m vjsmag.drive_stage --stage "$VJSMAG_STAGE" --manifest "$VJSMAG_MAN
 Use a dedicated local directory with an existing parent. The command creates an
 owner-only stage outside the checkout. Standard output contains aggregate
 counts. `--write-private` writes `reconciliation.json` inside the stage with
-role, wave, coverage and external-exclusion details. Use
-`Staging.iter_candidates(manifest)` within the private operator process to
-prepare review packets. It retains the current file ID, parent, revision, title,
+role, wave, coverage and external-exclusion details. The private operator can
+inspect file IDs and revisions for the manifest through `Staging.iter_inventory()`.
+Use `Staging.iter_candidates(manifest)` to prepare review packets. It retains
+the current file ID, parent, revision, title,
 MIME type, modified time, digest, locator and submission provenance. Use the
 local evidence and rights review workflow for any subsequent admission.
 
