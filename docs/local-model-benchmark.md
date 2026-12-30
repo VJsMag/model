@@ -59,6 +59,51 @@ and version control. The local CLI runs the built-in synthetic suite.
 The #54 target of 200 independently judged cases and expert ratings
 remains unexecuted.
 
+Run the offline checks from the checkout with Python 3.12 and Rust 1.75.0.
+
+```sh
+PYTHONPATH=src python3.12 -m vjsmag doctor --offline
+PYTHONPATH=src python3.12 -m unittest discover -s tests -v
+cargo +1.75.0 test --offline --locked --manifest-path native/Cargo.toml
+```
+
+## Measured synthetic results
+
+These are six sequential runs from a clean checkout of `f79a45164b4bfe9ec74b5bed791011bcb3ac969f`, using
+Python 3.12.14 and SQLite 3.53.1. Each row ran the same 20 synthetic cases.
+The speech fixture SHA-256 was
+`5599f31d4f9f89c94720ab43cf7877efe112c2987a7af0bffff56247b236ce64`.
+The synthetic suite fingerprint was
+`865fb15732c3cf8e06b1e5ebf93d06e20416fb1d061c412259625864f3e230f2`.
+The baseline runtime fingerprint was
+`4e67166c269ded37c659707c509c929b2c7653381f4e86335dbe624e78d778c4`.
+
+| Context ceiling | Workers | Task wall p50 / p95 (ms) | Cold p50 / p95 (ms) | Warm p50 / p95 (ms) | Peak RSS (MiB) |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 4,096 | 1 | 4.965 / 7.544 | 48.420 / 48.420 | 0.001 / 0.003 | 19.84 |
+| 4,096 | 2 | 34.379 / 229.147 | 184.380 / 194.911 | 0.003 / 0.112 | 20.21 |
+| 8,192 | 1 | 7.895 / 16.540 | 71.687 / 71.687 | 0.001 / 0.022 | 19.97 |
+| 8,192 | 2 | 12.482 / 55.850 | 46.715 / 50.421 | 0.002 / 0.004 | 20.34 |
+| 16,384 | 1 | 5.245 / 8.023 | 46.152 / 46.152 | 0.001 / 0.004 | 19.96 |
+| 16,384 | 2 | 9.344 / 49.779 | 36.977 / 38.277 | 0.001 / 0.004 | 20.47 |
+
+Each profile accepted 8 of 20 tasks (40%). FTS5 hit@5 was 100% on cases with
+expected citations. Citation precision was 9 of 47 (19.1%). The baseline
+returned citations on three cases that required abstention, using only
+synthetic fixture sources. Both the 95% citation precision and zero critical
+failure gates failed. The timing sweep has one observation per profile, with
+only one or two cold starts per row. The timings are descriptive and the
+context ceilings have no ranking effect on this baseline.
+
+Sampled process swap was 0 bytes. Model artifact SHA, license, precision,
+TTFT, decode throughput and VRAM are unavailable for the retrieval route.
+Provider spending was zero. Local cost was unavailable because no price
+was supplied. There were zero approved held-out cases and zero model or
+quantization measurements. This workspace lacked approved model weights and
+the required runtime packages. Its Bubblewrap namespace probe also failed.
+The Python suite passed 67 tests with one skip for the rights-journal
+integration, which landed separately on `main`. The Rust unit test passed.
+
 ## Measure an approved local artifact
 
 Use an owner-only JSON manifest outside Git. Set `directory` to the exact
