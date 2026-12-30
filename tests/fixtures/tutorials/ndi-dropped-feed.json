@@ -1,0 +1,1 @@
+{"checkpoints":["saved-copy","local-ready","preview-check","mode-detail","restored-copy"],"id":"ndi-observed-failure","observations":[["local-ready",true],["mode-detail",true],["preview-check",[10,10,10]],["restored-copy",true],["saved-copy",true]],"outcome":"recovered","recovery":"rollback","revision":"r1","schema_version":1,"tutorial":"ndi"}

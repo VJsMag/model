@@ -1,0 +1,81 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vjsmag.example/contracts/rehearsal-case.schema.json",
+  "title": "Synthetic rehearsal observation case",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "tutorial",
+    "revision",
+    "observations",
+    "outcome",
+    "recovery",
+    "checkpoints"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "id": {
+      "$ref": "https://vjsmag.example/contracts/tutorial.schema.json#/$defs/id"
+    },
+    "tutorial": {
+      "$ref": "https://vjsmag.example/contracts/tutorial.schema.json#/$defs/id"
+    },
+    "revision": {
+      "$ref": "https://vjsmag.example/contracts/tutorial.schema.json#/$defs/id"
+    },
+    "observations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/observation"
+      },
+      "minItems": 0,
+      "maxItems": 128
+    },
+    "outcome": {
+      "enum": [
+        "complete",
+        "recovered",
+        "stopped_and_escalate"
+      ]
+    },
+    "recovery": {
+      "anyOf": [
+        {
+          "$ref": "https://vjsmag.example/contracts/tutorial.schema.json#/$defs/id"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "checkpoints": {
+      "type": "array",
+      "items": {
+        "$ref": "https://vjsmag.example/contracts/tutorial.schema.json#/$defs/id"
+      },
+      "minItems": 1,
+      "maxItems": 128
+    }
+  },
+  "$defs": {
+    "observation": {
+      "type": "array",
+      "minItems": 2,
+      "maxItems": 2,
+      "prefixItems": [
+        {
+          "$ref": "https://vjsmag.example/contracts/tutorial.schema.json#/$defs/id"
+        },
+        {
+          "$ref": "https://vjsmag.example/contracts/tutorial.schema.json#/$defs/sample"
+        }
+      ],
+      "items": false
+    }
+  }
+}

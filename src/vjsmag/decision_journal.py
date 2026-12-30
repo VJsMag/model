@@ -441,6 +441,42 @@ class DecisionJournal:
             key = self._decision("rights", request.component.id, asdict(request), asdict(result), now)
             return Decision(key, result)
 
+    def supported_claim_citations(
+        self, expected: tuple[ClaimRevision, ...], scope: RightsScope,
+        source_requests: Mapping[RevisionKey, RightsRequest],
+    ) -> tuple[tuple[Citation, ...], ...]:
+        """Resolve exact, supported claims and source-bound viewing rights together."""
+        if scope.use is not Use.VIEW:
+            raise ValueError("evidence_view_scope_required")
+        with self._store.transaction(self._clock()) as now:
+            permitted: dict[RevisionKey, bool] = {}
+            results: list[tuple[Citation, ...]] = []
+            for claim in expected:
+                entry = self._store.get("claim", claim.key.id)
+                record = entry.data["record"] if entry else {}
+                matches = all(record.get(key) == value for key, value in asdict(claim).items() if key != "supersedes")
+                result = self._evaluate_claim(claim.key.id) if matches else None
+                citations = []
+                if result and result.status == "supported":
+                    for evidence_id in result.support:
+                        evidence = self._store.get("evidence", evidence_id)
+                        citation = self._citation(evidence) if evidence else None
+                        if citation is None:
+                            break
+                        source = citation.source
+                        if source not in permitted:
+                            request = source_requests.get(source)
+                            component = self._store.get("media", request.component.id) if request and request.scope == scope else None
+                            permitted[source] = bool(
+                                request and component and RevisionKey(**component.data["record"]["source"]) == source
+                                and self._evaluate_rights(request, now).permitted
+                            )
+                        if not permitted[source]:
+                            break
+                        citations.append(citation)
+                results.append(tuple(citations) if result and len(citations) == len(result.support) else ())
+            return tuple(results)
+
     def _invalid_reasons(self, key: str, now: datetime) -> tuple[str, ...]:
         event = self._store.get("decision", key)
         if event is None:
