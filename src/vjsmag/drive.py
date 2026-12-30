@@ -13,6 +13,9 @@ class Item:
     title: str
     mime: str
     shortcut: bool = False
+    modified_time: str | None = None
+    size: int | None = None
+    can_download: bool | None = None
 
 
 class InventoryClient(Protocol):
