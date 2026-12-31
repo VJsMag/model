@@ -1,0 +1,21 @@
+{
+  "expected_cues_found": 43,
+  "expected_cues_total": 43,
+  "independent_human_review": "NOT EXECUTED",
+  "mock_vision_failures": [],
+  "mock_vision_passed": 9,
+  "mock_vision_total": 9,
+  "real_vision_model": "NOT EXECUTED",
+  "schema": 1,
+  "still_failures": [],
+  "still_passed": 18,
+  "still_total": 18,
+  "synthetic": true,
+  "temporal": {
+    "elapsed_seconds": "1/30",
+    "moving_fixture_activity_shift_x": 0.546875,
+    "moving_fixture_changed_area": 0.328125,
+    "passed": true,
+    "unchanged_fixture_changed_area": 0.0
+  }
+}
