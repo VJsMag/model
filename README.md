@@ -61,3 +61,4 @@ The demo exercises lexical retrieval, a cited extractive candidate, revocation a
 For exact-release software lookup, see the [VJ software catalogue, coverage queue and import workflow](docs/software-catalog.md).
 
 For source-cited festival and credit queries, see the [cultural graph and preservation workflow](docs/cultural-knowledge-graph.md).
+For research chronology, comparative criticism and blind review, see the [audiovisual art history workflow](docs/audiovisual-art-history.md).
