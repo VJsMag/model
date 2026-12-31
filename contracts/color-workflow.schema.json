@@ -1,0 +1,711 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:vjsmag:color-workflow:v1",
+  "title": "Color workflows and metadata checks",
+  "description": "Untrusted descriptive data. Provenance and semantics are assessed independently.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "workflows",
+    "reviews"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "workflows": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/workflow"
+      },
+      "minItems": 1,
+      "maxItems": 32
+    },
+    "reviews": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/review"
+      },
+      "minItems": 1,
+      "maxItems": 32
+    }
+  },
+  "$defs": {
+    "revision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "namespace",
+        "identifier",
+        "revision"
+      ],
+      "properties": {
+        "namespace": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "identifier": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      }
+    },
+    "provenance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "basis",
+        "revision",
+        "reference",
+        "locator",
+        "snapshot_sha256"
+      ],
+      "properties": {
+        "basis": {
+          "enum": [
+            "synthetic",
+            "declared_configuration",
+            "documented_capability",
+            "supplied_measurement"
+          ]
+        },
+        "revision": {
+          "$ref": "#/$defs/revision"
+        },
+        "reference": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "locator": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "snapshot_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        }
+      }
+    },
+    "rgb_encoding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "space",
+        "transfer",
+        "referent",
+        "scale"
+      ],
+      "properties": {
+        "space": {
+          "enum": [
+            "bt709_srgb_primaries",
+            "p3_d65",
+            "bt2020",
+            "aces_ap0",
+            "aces_ap1"
+          ]
+        },
+        "transfer": {
+          "enum": [
+            "linear",
+            "srgb",
+            "gamma_2_2",
+            "gamma_2_4",
+            "bt709_oetf",
+            "st2084_pq",
+            "hlg_scene_oetf"
+          ]
+        },
+        "referent": {
+          "enum": [
+            "scene_referred",
+            "display_referred"
+          ]
+        },
+        "scale": {
+          "enum": [
+            "relative",
+            "cd_m2"
+          ]
+        }
+      }
+    },
+    "signal_encoding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "rgb",
+        "matrix",
+        "sampling",
+        "bit_depth",
+        "sample_type",
+        "digital_range",
+        "chroma_siting"
+      ],
+      "properties": {
+        "rgb": {
+          "$ref": "#/$defs/rgb_encoding"
+        },
+        "matrix": {
+          "enum": [
+            "rgb_identity",
+            "bt709_ycbcr",
+            "bt2020_non_constant_luminance"
+          ]
+        },
+        "sampling": {
+          "enum": [
+            "rgb",
+            "yuv_444",
+            "yuv_422",
+            "yuv_420"
+          ]
+        },
+        "bit_depth": {
+          "type": "integer",
+          "minimum": 8,
+          "maximum": 32
+        },
+        "sample_type": {
+          "enum": [
+            "integer",
+            "float"
+          ]
+        },
+        "digital_range": {
+          "enum": [
+            "full",
+            "limited"
+          ]
+        },
+        "chroma_siting": {
+          "anyOf": [
+            {
+              "enum": [
+                "center",
+                "left",
+                "top_left"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "hdr_metadata": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mastering_peak_cd_m2",
+        "mastering_black_cd_m2",
+        "max_cll_cd_m2",
+        "max_fall_cd_m2"
+      ],
+      "properties": {
+        "mastering_peak_cd_m2": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000000000.0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "mastering_black_cd_m2": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000000000.0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "max_cll_cd_m2": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000000000.0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "max_fall_cd_m2": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000000000.0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "tags": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "space",
+        "transfer",
+        "referent",
+        "scale",
+        "matrix",
+        "sampling",
+        "bit_depth",
+        "sample_type",
+        "digital_range",
+        "chroma_siting",
+        "hdr"
+      ],
+      "properties": {
+        "space": {
+          "anyOf": [
+            {
+              "enum": [
+                "bt709_srgb_primaries",
+                "p3_d65",
+                "bt2020",
+                "aces_ap0",
+                "aces_ap1"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "transfer": {
+          "anyOf": [
+            {
+              "enum": [
+                "linear",
+                "srgb",
+                "gamma_2_2",
+                "gamma_2_4",
+                "bt709_oetf",
+                "st2084_pq",
+                "hlg_scene_oetf"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "referent": {
+          "anyOf": [
+            {
+              "enum": [
+                "scene_referred",
+                "display_referred"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "scale": {
+          "anyOf": [
+            {
+              "enum": [
+                "relative",
+                "cd_m2"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "matrix": {
+          "anyOf": [
+            {
+              "enum": [
+                "rgb_identity",
+                "bt709_ycbcr",
+                "bt2020_non_constant_luminance"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sampling": {
+          "anyOf": [
+            {
+              "enum": [
+                "rgb",
+                "yuv_444",
+                "yuv_422",
+                "yuv_420"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "bit_depth": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 8,
+              "maximum": 32
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sample_type": {
+          "anyOf": [
+            {
+              "enum": [
+                "integer",
+                "float"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "digital_range": {
+          "anyOf": [
+            {
+              "enum": [
+                "full",
+                "limited"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "chroma_siting": {
+          "anyOf": [
+            {
+              "enum": [
+                "center",
+                "left",
+                "top_left"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "hdr": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/hdr_metadata"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "picture": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "width_px",
+        "height_px",
+        "fps_numerator",
+        "fps_denominator"
+      ],
+      "properties": {
+        "width_px": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65536
+        },
+        "height_px": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 65536
+        },
+        "fps_numerator": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "fps_denominator": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "tag_record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tags",
+        "picture",
+        "source"
+      ],
+      "properties": {
+        "tags": {
+          "$ref": "#/$defs/tags"
+        },
+        "picture": {
+          "$ref": "#/$defs/picture"
+        },
+        "source": {
+          "$ref": "#/$defs/provenance"
+        }
+      }
+    },
+    "system_pin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "system",
+        "release",
+        "config",
+        "config_version",
+        "role"
+      ],
+      "properties": {
+        "system": {
+          "enum": [
+            "aces",
+            "opencolorio"
+          ]
+        },
+        "release": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 48
+        },
+        "config": {
+          "$ref": "#/$defs/provenance"
+        },
+        "config_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "role": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      }
+    },
+    "lut_pin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "table_sha256",
+        "source",
+        "input_encoding",
+        "output_encoding"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "1d_channel_curves",
+            "3d_trilinear_r_fastest"
+          ]
+        },
+        "table_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "source": {
+          "$ref": "#/$defs/provenance"
+        },
+        "input_encoding": {
+          "$ref": "#/$defs/rgb_encoding"
+        },
+        "output_encoding": {
+          "$ref": "#/$defs/rgb_encoding"
+        }
+      }
+    },
+    "stage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "operation",
+        "source",
+        "destination",
+        "intent",
+        "system",
+        "lut"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "operation": {
+          "enum": [
+            "pass_through",
+            "decode_to_linear",
+            "convert_primaries",
+            "display_rendering",
+            "apply_lut",
+            "pack_signal",
+            "resize",
+            "convert_frame_cadence"
+          ]
+        },
+        "source": {
+          "$ref": "#/$defs/tag_record"
+        },
+        "destination": {
+          "$ref": "#/$defs/tag_record"
+        },
+        "intent": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "system": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/system_pin"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "lut": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/lut_pin"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "workflow": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "revision",
+        "name",
+        "stages"
+      ],
+      "properties": {
+        "revision": {
+          "$ref": "#/$defs/revision"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "stages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/stage"
+          },
+          "minItems": 1,
+          "maxItems": 32
+        }
+      }
+    },
+    "finding": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stage",
+        "code",
+        "field"
+      ],
+      "properties": {
+        "stage": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "code": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "field": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      }
+    },
+    "review": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "findings"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "declared_plan_consistent",
+            "requires_review"
+          ]
+        },
+        "findings": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/finding"
+          }
+        }
+      }
+    }
+  }
+}

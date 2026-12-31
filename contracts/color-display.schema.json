@@ -1,0 +1,392 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:vjsmag:color-display:v1",
+  "title": "Display capability and sampled patch results",
+  "description": "A descriptive report cannot supply review authority or establish display calibration.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "capability",
+    "measurement",
+    "capability_only",
+    "synthetic_patch_review"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "capability": {
+      "$ref": "#/$defs/capability"
+    },
+    "measurement": {
+      "$ref": "#/$defs/measurement"
+    },
+    "capability_only": {
+      "$ref": "#/$defs/assessment"
+    },
+    "synthetic_patch_review": {
+      "$ref": "#/$defs/assessment"
+    }
+  },
+  "$defs": {
+    "identity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "unit",
+        "model",
+        "firmware",
+        "mode"
+      ],
+      "properties": {
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "firmware": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "mode": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      }
+    },
+    "capability": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "display",
+        "accepted",
+        "advertised_peak_cd_m2",
+        "source"
+      ],
+      "properties": {
+        "display": {
+          "$ref": "#/$defs/identity"
+        },
+        "accepted": {
+          "type": "array",
+          "items": {
+            "$ref": "urn:vjsmag:color-workflow:v1#/$defs/signal_encoding"
+          },
+          "minItems": 0,
+          "maxItems": 64
+        },
+        "advertised_peak_cd_m2": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000000000.0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "source": {
+          "$ref": "urn:vjsmag:color-workflow:v1#/$defs/provenance"
+        }
+      }
+    },
+    "patch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "expected_xyz",
+        "observed_xyz"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "expected_xyz": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000000000.0
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "observed_xyz": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000000000.0
+          },
+          "minItems": 3,
+          "maxItems": 3
+        }
+      }
+    },
+    "measurement": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "display",
+        "input_encoding",
+        "instrument",
+        "instrument_calibrated_on",
+        "measured_on",
+        "review_by",
+        "method_and_conditions",
+        "target_white_xyz",
+        "observed_peak_cd_m2",
+        "observed_black_cd_m2",
+        "patches",
+        "source"
+      ],
+      "properties": {
+        "display": {
+          "$ref": "#/$defs/identity"
+        },
+        "input_encoding": {
+          "$ref": "urn:vjsmag:color-workflow:v1#/$defs/signal_encoding"
+        },
+        "instrument": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "instrument_calibrated_on": {
+          "type": "string",
+          "format": "date"
+        },
+        "measured_on": {
+          "type": "string",
+          "format": "date"
+        },
+        "review_by": {
+          "type": "string",
+          "format": "date"
+        },
+        "method_and_conditions": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "target_white_xyz": {
+          "type": "array",
+          "items": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1000000000.0
+          },
+          "minItems": 3,
+          "maxItems": 3
+        },
+        "observed_peak_cd_m2": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000000.0
+        },
+        "observed_black_cd_m2": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1000000000.0
+        },
+        "patches": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/patch"
+          },
+          "minItems": 3,
+          "maxItems": 128
+        },
+        "source": {
+          "$ref": "urn:vjsmag:color-workflow:v1#/$defs/provenance"
+        }
+      }
+    },
+    "patch_error": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "delta_e76"
+      ],
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "delta_e76": {
+          "type": "number",
+          "minimum": 0
+        }
+      }
+    },
+    "citation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evidence_id",
+        "source",
+        "reference",
+        "snapshot_sha256",
+        "locator",
+        "authority"
+      ],
+      "properties": {
+        "evidence_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "source": {
+          "$ref": "urn:vjsmag:color-workflow:v1#/$defs/revision"
+        },
+        "reference": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "snapshot_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "locator": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "anchor",
+            "start",
+            "end",
+            "page"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "heading",
+                "page",
+                "time"
+              ]
+            },
+            "anchor": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "start": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "end": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "page": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "authority": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      }
+    },
+    "assessment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "capability_status",
+        "measurement_status",
+        "patch_errors",
+        "max_delta_e76",
+        "limit_delta_e76",
+        "sampled_patches_within_limit",
+        "citations"
+      ],
+      "properties": {
+        "capability_status": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "measurement_status": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "patch_errors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/patch_error"
+          },
+          "minItems": 0,
+          "maxItems": 128
+        },
+        "max_delta_e76": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "limit_delta_e76": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1000000000.0
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sampled_patches_within_limit": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "citations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/citation"
+          },
+          "minItems": 0,
+          "maxItems": 128
+        }
+      }
+    }
+  }
+}
