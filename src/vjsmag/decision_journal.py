@@ -238,19 +238,26 @@ class DecisionJournal:
         if not scopes or any(scope.use not in {Use.INDEX, Use.VIEW, Use.QUOTE} for scope in scopes):
             raise ValueError("invalid_workstation_use")
         with self._store.transaction(self._clock()) as now:
-            approved = []
-            for binding_id in ids:
-                entry = self._store.get("evidence_binding", binding_id)
-                if entry is None or not self._has_role(entry.actor, ReviewerRole.RIGHTS):
-                    continue
-                data = entry.data
-                binding = EvidenceBinding(RevisionKey(**data["claim"]), data["evidence_id"],
-                                          RevisionKey(**data["component"]))
-                record = self._bound_evidence(binding)
-                if record and all(self._evaluate_rights(RightsRequest(binding.component, scope), now).permitted
-                                  for scope in scopes):
-                    approved.append(record)
-            yield tuple(approved)
+            yield self._workstation_records(ids, scopes, now)
+
+    def _workstation_records(
+        self, ids: tuple[str, ...], scopes: tuple[RightsScope, ...], now: datetime,
+    ) -> tuple[WorkstationEvidence, ...]:
+        """Resolve bindings inside the caller's existing journal transaction."""
+        approved = []
+        for binding_id in ids:
+            entry = self._store.get("evidence_binding", binding_id)
+            if entry is None or not self._has_role(entry.actor, ReviewerRole.RIGHTS):
+                continue
+            data = entry.data
+            binding = EvidenceBinding(RevisionKey(**data["claim"]), data["evidence_id"],
+                                      RevisionKey(**data["component"]))
+            record = self._bound_evidence(binding)
+            if record and all(self._evaluate_rights(RightsRequest(binding.component, scope), now).permitted
+                              for scope in scopes):
+                approved.append(record)
+        return tuple(approved)
+
 
     def add_claim(
         self, claim: ClaimRevision, *, reviewer: str, reason: str | None = None,
@@ -517,19 +524,37 @@ class DecisionJournal:
         requests: tuple[RightsRequest, ...], *, kinds: frozenset[MediaKind] | None = None,
     ) -> Iterator[bool]:
         """Hold current exact-source and component rights through bounded local presentation."""
-        if not requests or any(request.component != component for request in requests):
-            yield False
-            return
         with self._store.transaction(self._clock()) as now:
-            origin = self._store.get("source", source.id)
-            media = self._store.get("media", component.id)
-            yield bool(
-                origin and media and not self._source_problem(source)
-                and origin.data["record"]["snapshot_sha256"] == snapshot_sha256
-                and RevisionKey(**media.data["record"]["source"]) == source
-                and (kinds is None or MediaKind(media.data["record"]["kind"]) in kinds)
-                and all(self._evaluate_rights(request, now).permitted for request in requests)
-            )
+            yield self._media_snapshot_allowed(source, snapshot_sha256, component, requests, kinds, now)
+
+    def _media_snapshot_allowed(
+        self, source: RevisionKey, snapshot_sha256: str, component: RevisionKey,
+        requests: tuple[RightsRequest, ...], kinds: frozenset[MediaKind] | None, now: datetime,
+    ) -> bool:
+        if not requests or any(request.component != component for request in requests):
+            return False
+        origin = self._store.get("source", source.id)
+        media = self._store.get("media", component.id)
+        return bool(
+            origin and media and not self._source_problem(source)
+            and origin.data["record"]["snapshot_sha256"] == snapshot_sha256
+            and RevisionKey(**media.data["record"]["source"]) == source
+            and (kinds is None or MediaKind(media.data["record"]["kind"]) in kinds)
+            and all(self._evaluate_rights(request, now).permitted for request in requests)
+        )
+
+    @contextmanager
+    def media_snapshot_with_evidence(
+        self, source: RevisionKey, snapshot_sha256: str, component: RevisionKey,
+        requests: tuple[RightsRequest, ...], *, kinds: frozenset[MediaKind],
+        binding_ids: tuple[str, ...], view_scope: RightsScope,
+    ) -> Iterator[tuple[bool, tuple[WorkstationEvidence, ...]]]:
+        """Keep media permission and any documentary evidence current through the same export."""
+        if view_scope.use is not Use.VIEW:
+            raise ValueError("evidence_view_scope_required")
+        with self._store.transaction(self._clock()) as now:
+            allowed = self._media_snapshot_allowed(source, snapshot_sha256, component, requests, kinds, now)
+            yield allowed, self._workstation_records(binding_ids, (view_scope,), now) if allowed else ()
 
     def permits_media_snapshot(
         self, source: RevisionKey, snapshot_sha256: str, component: RevisionKey,
