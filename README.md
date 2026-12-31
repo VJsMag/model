@@ -62,3 +62,4 @@ For exact-release software lookup, see the [VJ software catalogue, coverage queu
 
 For source-cited festival and credit queries, see the [cultural graph and preservation workflow](docs/cultural-knowledge-graph.md).
 For private source replays, commissioning briefs and proposal calendars, see the [editorial desk workflow](docs/editorial-desk.md).
+For claim spans, exact source checks and editor-facing reports, see the [technical fact-checking workflow](docs/technical-fact-checking.md).

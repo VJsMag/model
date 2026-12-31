@@ -1,0 +1,833 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vjsmag.example/contracts/fact-check.schema.json",
+  "title": "Private editorial fact-check input",
+  "description": "Typed claim bindings and source annotations for a local review. Journal evidence and rights are checked independently.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "draft",
+    "assertions",
+    "annotations"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "draft": {
+      "$ref": "#/$defs/draft"
+    },
+    "assertions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/assertion"
+      },
+      "maxItems": 256
+    },
+    "annotations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/annotation"
+      },
+      "maxItems": 1024
+    }
+  },
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:[-_][a-z0-9]+)*$",
+      "maxLength": 96
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "minLength": 64,
+      "maxLength": 64
+    },
+    "locale": {
+      "type": "string",
+      "maxLength": 40,
+      "pattern": "^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$"
+    },
+    "span": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "start",
+        "end"
+      ],
+      "properties": {
+        "start": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 32767
+        },
+        "end": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 32768
+        }
+      }
+    },
+    "draft": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "revision",
+        "body"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "revision": {
+          "$ref": "#/$defs/identifier"
+        },
+        "body": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32768
+        }
+      }
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "subject"
+      ],
+      "properties": {
+        "subject": {
+          "$ref": "#/$defs/identifier"
+        },
+        "edition": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/identifier"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "version": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]{0,95}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "hardware_revision": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[A-Za-z0-9][A-Za-z0-9._+-]{0,95}$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "platform": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/identifier"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "venue": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/identifier"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "setup": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/identifier"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "on": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "quantity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "magnitude",
+        "unit"
+      ],
+      "properties": {
+        "magnitude": {
+          "type": "string",
+          "pattern": "^[0-9]{1,14}(?:[./][0-9]{1,10})?$"
+        },
+        "unit": {
+          "enum": [
+            "fps",
+            "Hz",
+            "kHz",
+            "us",
+            "ms",
+            "s",
+            "bit/s",
+            "Mbit/s",
+            "Gbit/s",
+            "MB/s",
+            "GB",
+            "GiB",
+            "MB",
+            "MiB",
+            "W",
+            "kW",
+            "count",
+            "px"
+          ]
+        }
+      }
+    },
+    "proposition": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "facet",
+        "context",
+        "predicate",
+        "basis",
+        "value"
+      ],
+      "properties": {
+        "facet": {
+          "enum": [
+            "software_version",
+            "codec_compatibility",
+            "hardware_specification",
+            "frame_rate",
+            "protocol",
+            "artist_credit",
+            "event_date",
+            "performance_history",
+            "quotation",
+            "measurement",
+            "diagnosis",
+            "interpretation"
+          ]
+        },
+        "context": {
+          "$ref": "#/$defs/context"
+        },
+        "predicate": {
+          "$ref": "#/$defs/identifier"
+        },
+        "basis": {
+          "enum": [
+            "documented_specification",
+            "manufacturer_announcement",
+            "independent_test",
+            "direct_interview",
+            "reported_artist_statement",
+            "artist_publication",
+            "primary_record",
+            "scholarship_or_criticism",
+            "technical_hypothesis"
+          ]
+        },
+        "value": {}
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "facet": {
+                "const": "software_version"
+              }
+            },
+            "required": [
+              "facet"
+            ]
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "state",
+                  "on"
+                ],
+                "properties": {
+                  "state": {
+                    "enum": [
+                      "announced",
+                      "available",
+                      "withdrawn"
+                    ]
+                  },
+                  "on": {
+                    "type": "string",
+                    "format": "date"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "facet": {
+                "const": "codec_compatibility"
+              }
+            },
+            "required": [
+              "facet"
+            ]
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "codec",
+                  "container",
+                  "profile",
+                  "direction",
+                  "depth",
+                  "chroma",
+                  "available"
+                ],
+                "properties": {
+                  "codec": {
+                    "$ref": "#/$defs/identifier"
+                  },
+                  "container": {
+                    "$ref": "#/$defs/identifier"
+                  },
+                  "profile": {
+                    "$ref": "#/$defs/identifier"
+                  },
+                  "direction": {
+                    "enum": [
+                      "decode",
+                      "encode"
+                    ]
+                  },
+                  "depth": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "maximum": 64
+                  },
+                  "chroma": {
+                    "$ref": "#/$defs/identifier"
+                  },
+                  "available": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "facet": {
+                "const": "hardware_specification"
+              }
+            },
+            "required": [
+              "facet"
+            ]
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "$ref": "#/$defs/quantity"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "facet": {
+                "const": "frame_rate"
+              }
+            },
+            "required": [
+              "facet"
+            ]
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "allOf": [
+                  {
+                    "$ref": "#/$defs/quantity"
+                  },
+                  {
+                    "properties": {
+                      "unit": {
+                        "const": "fps"
+                      }
+                    }
+                  }
+                ]
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "facet": {
+                "const": "protocol"
+              }
+            },
+            "required": [
+              "facet"
+            ]
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "protocol",
+                  "revision",
+                  "profile",
+                  "direction",
+                  "available"
+                ],
+                "properties": {
+                  "protocol": {
+                    "enum": [
+                      "hdmi",
+                      "sdi",
+                      "displayport",
+                      "ndi",
+                      "smpte_st_2110",
+                      "aes67",
+                      "dante",
+                      "midi",
+                      "osc",
+                      "ltc",
+                      "mtc",
+                      "ptp",
+                      "art_net",
+                      "sacn",
+                      "dmx512",
+                      "genlock"
+                    ]
+                  },
+                  "revision": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 96
+                  },
+                  "profile": {
+                    "$ref": "#/$defs/identifier"
+                  },
+                  "direction": {
+                    "enum": [
+                      "send",
+                      "receive"
+                    ]
+                  },
+                  "available": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "facet": {
+                "const": "artist_credit"
+              }
+            },
+            "required": [
+              "facet"
+            ]
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "artist",
+                  "role",
+                  "present"
+                ],
+                "properties": {
+                  "artist": {
+                    "$ref": "#/$defs/identifier"
+                  },
+                  "role": {
+                    "$ref": "#/$defs/identifier"
+                  },
+                  "present": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "facet": {
+                "const": "event_date"
+              }
+            },
+            "required": [
+              "facet"
+            ]
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "role",
+                  "first",
+                  "last"
+                ],
+                "properties": {
+                  "role": {
+                    "enum": [
+                      "scheduled",
+                      "occurred",
+                      "published"
+                    ]
+                  },
+                  "first": {
+                    "type": "string",
+                    "format": "date"
+                  },
+                  "last": {
+                    "type": "string",
+                    "format": "date"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "facet": {
+                "const": "performance_history"
+              }
+            },
+            "required": [
+              "facet"
+            ]
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "artist",
+                  "act",
+                  "role",
+                  "performed"
+                ],
+                "properties": {
+                  "artist": {
+                    "$ref": "#/$defs/identifier"
+                  },
+                  "act": {
+                    "$ref": "#/$defs/identifier"
+                  },
+                  "role": {
+                    "$ref": "#/$defs/identifier"
+                  },
+                  "performed": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "facet": {
+                "const": "quotation"
+              }
+            },
+            "required": [
+              "facet"
+            ]
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "utterance",
+                  "speaker",
+                  "literal",
+                  "locale"
+                ],
+                "properties": {
+                  "utterance": {
+                    "$ref": "#/$defs/identifier"
+                  },
+                  "speaker": {
+                    "$ref": "#/$defs/identifier"
+                  },
+                  "literal": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 768
+                  },
+                  "locale": {
+                    "$ref": "#/$defs/locale"
+                  },
+                  "translated_from": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/locale"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "translator": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/identifier"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "facet": {
+                "const": "measurement"
+              }
+            },
+            "required": [
+              "facet"
+            ]
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "reading",
+                  "method",
+                  "statistic",
+                  "runs"
+                ],
+                "properties": {
+                  "reading": {
+                    "$ref": "#/$defs/quantity"
+                  },
+                  "method": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/identifier"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "statistic": {
+                    "anyOf": [
+                      {
+                        "$ref": "#/$defs/identifier"
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  },
+                  "runs": {
+                    "anyOf": [
+                      {
+                        "type": "integer",
+                        "minimum": 1,
+                        "maximum": 10000000
+                      },
+                      {
+                        "type": "null"
+                      }
+                    ]
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "facet": {
+                "const": "diagnosis"
+              }
+            },
+            "required": [
+              "facet"
+            ]
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "symptom",
+                  "cause",
+                  "confirmed"
+                ],
+                "properties": {
+                  "symptom": {
+                    "$ref": "#/$defs/identifier"
+                  },
+                  "cause": {
+                    "$ref": "#/$defs/identifier"
+                  },
+                  "confirmed": {
+                    "type": "boolean"
+                  }
+                }
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "facet": {
+                "const": "interpretation"
+              }
+            },
+            "required": [
+              "facet"
+            ]
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 768
+              }
+            }
+          }
+        }
+      ]
+    },
+    "assertion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "candidate_id",
+        "proposition"
+      ],
+      "properties": {
+        "candidate_id": {
+          "$ref": "#/$defs/digest"
+        },
+        "proposition": {
+          "$ref": "#/$defs/proposition"
+        }
+      }
+    },
+    "annotation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "revision",
+        "evidence_id",
+        "excerpt",
+        "proposition"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "revision": {
+          "$ref": "#/$defs/identifier"
+        },
+        "evidence_id": {
+          "$ref": "#/$defs/digest"
+        },
+        "excerpt": {
+          "$ref": "#/$defs/span"
+        },
+        "proposition": {
+          "$ref": "#/$defs/proposition"
+        },
+        "original_quote": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 768
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    }
+  }
+}
