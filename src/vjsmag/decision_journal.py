@@ -67,6 +67,8 @@ class Citation:
 class AuthorizedCitation:
     citation: Citation
     publisher: str
+    published_on: date | None = None
+    locale: str | None = None
 
 
 @dataclass(frozen=True)
@@ -340,7 +342,7 @@ class DecisionJournal:
         if scope.use not in {Use.VIEW, Use.INDEX}:
             raise ValueError("graph_view_or_index_scope_required")
         with self._store.transaction(self._clock()) as now:
-            allowed: dict[RevisionKey, str | None] = {}
+            allowed: dict[RevisionKey, tuple[str, date | None, str] | None] = {}
 
             def authorize(evidence_id: str) -> AuthorizedCitation | None:
                 entry = self._store.get("evidence", evidence_id)
@@ -352,13 +354,14 @@ class DecisionJournal:
                     request = source_requests.get(source_key)
                     media = self._store.get("media", request.component.id) if request and request.scope == scope else None
                     source = self._store.get("source", source_key.id)
-                    allowed[source_key] = (
-                        source.data["record"]["publisher"]
-                        if request and media and source and RevisionKey(**media.data["record"]["source"]) == source_key
-                        and self._evaluate_rights(request, now).permitted else None
-                    )
-                publisher = allowed[source_key]
-                return AuthorizedCitation(citation, publisher) if publisher is not None else None
+                    allowed[source_key] = None
+                    if (request and media and source and RevisionKey(**media.data["record"]["source"]) == source_key
+                            and self._evaluate_rights(request, now).permitted):
+                        record = source.data["record"]
+                        published_on = date.fromisoformat(record["published_on"]) if record["published_on"] else None
+                        allowed[source_key] = record["publisher"], published_on, record["locale"]
+                metadata = allowed[source_key]
+                return AuthorizedCitation(citation, *metadata) if metadata is not None else None
 
             results = []
             for claim in expected:

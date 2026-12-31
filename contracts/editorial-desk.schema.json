@@ -1,0 +1,718 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vjsmag.example/contracts/editorial-desk.schema.json",
+  "title": "Private editorial desk input",
+  "description": "Manual input only. Scope, evidence, dates, bindings and safe proposal states are checked in Python.",
+  "oneOf": [
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "sources"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "sources": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/rule"
+          },
+          "minItems": 0,
+          "maxItems": 4096
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "captures"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "captures": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/capture"
+          },
+          "minItems": 0,
+          "maxItems": 4096
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "guides"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "guides": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/guide"
+          },
+          "minItems": 0,
+          "maxItems": 4096
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "proposals"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "proposals": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/proposal"
+          },
+          "minItems": 0,
+          "maxItems": 4096
+        }
+      }
+    },
+    {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "slots"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": 1
+        },
+        "slots": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/slot"
+          },
+          "minItems": 0,
+          "maxItems": 4096
+        }
+      }
+    }
+  ],
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:[-_][a-z0-9]+)*$",
+      "maxLength": 96
+    },
+    "event_dates": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "start",
+        "end"
+      ],
+      "properties": {
+        "start": {
+          "type": "string",
+          "format": "date"
+        },
+        "end": {
+          "type": "string",
+          "format": "date"
+        }
+      }
+    },
+    "target": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "topic",
+        "subject"
+      ],
+      "properties": {
+        "topic": {
+          "enum": [
+            "artist",
+            "technical_breakthrough",
+            "festival",
+            "software_release",
+            "creative_coding_movement",
+            "av_exhibition",
+            "research"
+          ]
+        },
+        "subject": {
+          "$ref": "#/$defs/identifier"
+        },
+        "edition": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/identifier"
+            },
+            {
+              "const": ""
+            }
+          ]
+        },
+        "version": {
+          "type": "string",
+          "pattern": "^(?:[A-Za-z0-9][A-Za-z0-9.+_-]{0,95})?$"
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "topic": {
+                "enum": [
+                  "software_release",
+                  "festival",
+                  "av_exhibition"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "edition"
+            ],
+            "properties": {
+              "edition": {
+                "$ref": "#/$defs/identifier"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "topic": {
+                "const": "software_release"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "version"
+            ],
+            "properties": {
+              "version": {
+                "minLength": 1
+              }
+            }
+          }
+        }
+      ]
+    },
+    "rule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "url",
+        "publisher",
+        "origin",
+        "role",
+        "access_terms",
+        "valid_from"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https://",
+          "format": "uri",
+          "maxLength": 1024
+        },
+        "publisher": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "origin": {
+          "$ref": "#/$defs/identifier"
+        },
+        "role": {
+          "enum": [
+            "official_manual",
+            "official_release_notes",
+            "artist_site",
+            "official_programme",
+            "museum_catalogue",
+            "public_feed",
+            "academic_research",
+            "independent_test",
+            "criticism",
+            "press_release"
+          ]
+        },
+        "access_terms": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "valid_from": {
+          "type": "string",
+          "format": "date"
+        },
+        "expires_on": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "conflicts": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "sponsorship",
+              "affiliate",
+              "equipment_loan",
+              "organizer",
+              "vendor",
+              "undisclosed_relationship"
+            ]
+          },
+          "minItems": 0,
+          "maxItems": 6,
+          "uniqueItems": true
+        }
+      }
+    },
+    "item": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "target",
+        "summary",
+        "region"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "target": {
+          "$ref": "#/$defs/target"
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 768
+        },
+        "region": {
+          "enum": [
+            "africa",
+            "asia",
+            "europe",
+            "latin_america_caribbean",
+            "north_america",
+            "oceania",
+            "transregional",
+            "unknown"
+          ]
+        },
+        "dates": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/event_dates"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "capture": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "url",
+        "observed_at",
+        "status"
+      ],
+      "properties": {
+        "source": {
+          "$ref": "#/$defs/identifier"
+        },
+        "url": {
+          "type": "string",
+          "pattern": "^https://",
+          "format": "uri",
+          "maxLength": 1024
+        },
+        "observed_at": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "status": {
+          "enum": [
+            "available",
+            "withdrawn",
+            "rate_limited",
+            "unavailable"
+          ]
+        },
+        "revision": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/identifier"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "sha256": {
+          "anyOf": [
+            {
+              "type": "string",
+              "pattern": "^[a-f0-9]{64}$",
+              "minLength": 64,
+              "maxLength": 64
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "published_on": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "locale": {
+          "anyOf": [
+            {
+              "type": "string",
+              "maxLength": 40,
+              "pattern": "^[a-zA-Z]{2,8}(?:-[a-zA-Z0-9]{1,8})*$"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/item"
+          },
+          "minItems": 0,
+          "maxItems": 128
+        },
+        "derived_from": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/identifier"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "conflicts": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "sponsorship",
+              "affiliate",
+              "equipment_loan",
+              "organizer",
+              "vendor",
+              "undisclosed_relationship"
+            ]
+          },
+          "minItems": 0,
+          "maxItems": 6,
+          "uniqueItems": true
+        }
+      },
+      "if": {
+        "properties": {
+          "status": {
+            "const": "available"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "revision",
+          "sha256",
+          "locale"
+        ],
+        "properties": {
+          "revision": {
+            "$ref": "#/$defs/identifier"
+          },
+          "sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$",
+            "minLength": 64,
+            "maxLength": 64
+          },
+          "locale": {
+            "type": "string"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "revision": {
+            "type": "null"
+          },
+          "sha256": {
+            "type": "null"
+          },
+          "published_on": {
+            "type": "null"
+          },
+          "locale": {
+            "type": "null"
+          },
+          "derived_from": {
+            "type": "null"
+          },
+          "items": {
+            "maxItems": 0
+          },
+          "conflicts": {
+            "maxItems": 0
+          }
+        }
+      }
+    },
+    "guide": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "guide",
+        "release"
+      ],
+      "properties": {
+        "guide": {
+          "$ref": "#/$defs/identifier"
+        },
+        "release": {
+          "$ref": "#/$defs/target"
+        }
+      }
+    },
+    "premise": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "revision",
+        "target",
+        "kind",
+        "statement"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "revision": {
+          "$ref": "#/$defs/identifier"
+        },
+        "target": {
+          "$ref": "#/$defs/target"
+        },
+        "kind": {
+          "enum": [
+            "release",
+            "event_dates",
+            "biography",
+            "credit",
+            "documented_feature",
+            "test_outcome",
+            "research_finding",
+            "interpretation"
+          ]
+        },
+        "statement": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 768
+        },
+        "dates": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/event_dates"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "proposal": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "revision",
+        "target",
+        "format",
+        "audience",
+        "region",
+        "skill",
+        "premises"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "revision": {
+          "$ref": "#/$defs/identifier"
+        },
+        "target": {
+          "$ref": "#/$defs/target"
+        },
+        "format": {
+          "enum": [
+            "interview",
+            "technical_investigation",
+            "equipment_review",
+            "cultural_criticism",
+            "tutorial",
+            "festival_retrospective"
+          ]
+        },
+        "audience": {
+          "enum": [
+            "working_vjs",
+            "new_practitioners",
+            "av_technicians",
+            "artists",
+            "curators"
+          ]
+        },
+        "region": {
+          "enum": [
+            "africa",
+            "asia",
+            "europe",
+            "latin_america_caribbean",
+            "north_america",
+            "oceania",
+            "transregional",
+            "unknown"
+          ]
+        },
+        "skill": {
+          "$ref": "#/$defs/identifier"
+        },
+        "premises": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/premise"
+          },
+          "minItems": 1,
+          "maxItems": 6
+        },
+        "conflicts": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "sponsorship",
+              "affiliate",
+              "equipment_loan",
+              "organizer",
+              "vendor",
+              "undisclosed_relationship"
+            ]
+          },
+          "minItems": 0,
+          "maxItems": 6,
+          "uniqueItems": true
+        },
+        "proposed_for": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "slot": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "proposal_id",
+        "proposal_digest",
+        "proposed_for",
+        "state",
+        "contributor_role"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "proposal_id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "proposal_digest": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$",
+          "minLength": 64,
+          "maxLength": 64
+        },
+        "proposed_for": {
+          "type": "string",
+          "format": "date"
+        },
+        "state": {
+          "enum": [
+            "proposed",
+            "reserve"
+          ]
+        },
+        "contributor_role": {
+          "enum": [
+            "researcher",
+            "technical_reviewer",
+            "critic",
+            "interviewer",
+            "fact_checker",
+            "copy_editor"
+          ]
+        }
+      }
+    }
+  }
+}
