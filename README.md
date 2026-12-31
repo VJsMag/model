@@ -50,6 +50,8 @@ See the [offline interface and ownership boundaries](docs/offline-interface.md),
 
 See the [signal graph, technical decisions and synthetic rig reports](docs/signal-engineering.md) for audiovisual engineering workflows.
 
+For virtual cue timing, visual composition, and recovery practice, see the [VJ performance rehearsal guide](docs/vj-performance-rehearsal.md).
+
 ## Synthetic pilot
 
 ```sh
