@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable, Iterator, Mapping
 from contextlib import contextmanager
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, replace
 from datetime import datetime, timezone
 from enum import StrEnum
 from pathlib import Path
@@ -17,6 +17,7 @@ from .lineage import (
     Locator, LocatorKind, RevisionKey, Review, SourceKind, SourceRevision,
     authority_rank, has_scoped_authority, text,
 )
+from .multimodal_types import MEDIA_KINDS, Modality, Observation, observation
 from .rights import (
     Consent, MediaKind, MediaRevision, RightsDecision, RightsFinding, RightsGrant,
     RightsRequest, RightsScope, Use,
@@ -85,6 +86,19 @@ class WorkstationEvidence:
     statement: str
     passage: str
     citation: Citation
+
+
+@dataclass(frozen=True)
+class ReviewedObservation:
+    record: Observation
+    reference: str
+    authority: SourceKind
+
+
+@dataclass(frozen=True)
+class MultimodalAccess:
+    record: WorkstationEvidence | ReviewedObservation
+    embed: bool
 
 
 @dataclass(frozen=True)
@@ -240,17 +254,83 @@ class DecisionJournal:
         with self._store.transaction(self._clock()) as now:
             approved = []
             for binding_id in ids:
-                entry = self._store.get("evidence_binding", binding_id)
-                if entry is None or not self._has_role(entry.actor, ReviewerRole.RIGHTS):
-                    continue
-                data = entry.data
-                binding = EvidenceBinding(RevisionKey(**data["claim"]), data["evidence_id"],
-                                          RevisionKey(**data["component"]))
-                record = self._bound_evidence(binding)
-                if record and all(self._evaluate_rights(RightsRequest(binding.component, scope), now).permitted
-                                  for scope in scopes):
-                    approved.append(record)
+                row = self._workstation_binding(binding_id)
+                if row is not None and self._rights_for(row[1], scopes, now):
+                    approved.append(row[0])
             yield tuple(approved)
+
+    def _workstation_binding(self, binding_id: str) -> tuple[WorkstationEvidence, RevisionKey] | None:
+        entry = self._store.get("evidence_binding", binding_id)
+        if entry is None or not self._has_role(entry.actor, ReviewerRole.RIGHTS):
+            return None
+        data = entry.data
+        binding = EvidenceBinding(RevisionKey(**data["claim"]), data["evidence_id"], RevisionKey(**data["component"]))
+        record = self._bound_evidence(binding)
+        return (record, binding.component) if record is not None else None
+
+    def _rights_for(self, component: RevisionKey, scopes: tuple[RightsScope, ...], now: datetime) -> bool:
+        return all(self._evaluate_rights(RightsRequest(component, scope), now).permitted for scope in scopes)
+
+    def _observation_origin(self, record: Observation) -> ReviewedObservation | None:
+        source = self._store.get("source", record.source.id)
+        component = self._store.latest("media", record.component.series)
+        if source is None or self._source_problem(record.source) or component is None or component.key != record.component.id:
+            return None
+        origin, media = source.data["record"], component.data["record"]
+        if (origin["snapshot_sha256"] != record.snapshot_sha256 or media["source"] != asdict(record.source)
+                or MediaKind(media["kind"]) not in MEDIA_KINDS[record.modality]):
+            return None
+        return ReviewedObservation(record, origin["reference"], SourceKind(origin["kind"]))
+
+    def add_observation(self, record: Observation, *, reviewer: str, reason: str | None = None) -> str:
+        """Admit an observation from a trusted human, independently of any grant for its use."""
+        self._require(reviewer, ReviewerRole.EVIDENCE)
+        with self._store.transaction(self._clock()) as now:
+            if self._observation_origin(record) is None:
+                raise ValueError("current_observation_source_required")
+            current = self._store.latest("multimodal_observation", record.key.series)
+            if current is not None:
+                previous = observation(current.data["record"])
+                if (previous.source.series, previous.component.series, previous.modality) != (
+                    record.source.series, record.component.series, record.modality,
+                ):
+                    raise ValueError("observation_series_mismatch")
+            self._revision("multimodal_observation", record.key, record.supersedes, asdict(record), reviewer, now, reason)
+        return record.key.id
+
+    def withdraw_observation(self, key: RevisionKey, *, reviewer: str, reason: str) -> None:
+        self._withdraw("multimodal_observation", key.id, reviewer, ReviewerRole.EVIDENCE, reason)
+
+    @contextmanager
+    def multimodal_access(self, refs: tuple[tuple[Modality, str], ...], scope: RightsScope,
+                          embedding_refs: frozenset[tuple[Modality, str]]) -> Iterator[dict[tuple[Modality, str], MultimodalAccess]]:
+        """Hold the authoritative journal through ranking and private presentation."""
+        if scope.use is not Use.INDEX or scope.platform != "multimodal-index" or len(refs) > 1024:
+            raise ValueError("invalid_multimodal_scope")
+        view, quote, embed = (replace(scope, use=use) for use in (Use.VIEW, Use.QUOTE, Use.EMBED))
+        with self._store.transaction(self._clock()) as now:
+            active = {}
+            for ref in refs:
+                modality, identifier = ref
+                row = self._multimodal_record(modality, identifier)
+                required = (scope, view, quote) if modality is Modality.CAPTION else (scope, view)
+                if row is not None and self._rights_for(row[1], required, now):
+                    active[ref] = MultimodalAccess(row[0], ref in embedding_refs and self._rights_for(row[1], (embed,), now))
+            yield active
+
+    def _multimodal_record(self, modality: Modality, identifier: str) -> tuple[WorkstationEvidence | ReviewedObservation, RevisionKey] | None:
+        if modality is Modality.DOCUMENT:
+            return self._workstation_binding(identifier)
+        entry = self._store.get("multimodal_observation", identifier)
+        if (entry is None or not self._has_role(entry.actor, ReviewerRole.EVIDENCE)
+                or self._store.get("multimodal_observation_withdrawal", identifier) is not None):
+            return None
+        record = observation(entry.data["record"])
+        head = self._store.latest("multimodal_observation", record.key.series)
+        if modality is not record.modality or head is None or head.key != identifier:
+            return None
+        origin = self._observation_origin(record)
+        return (origin, record.component) if origin is not None else None
 
     def add_claim(
         self, claim: ClaimRevision, *, reviewer: str, reason: str | None = None,

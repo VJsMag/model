@@ -15,6 +15,10 @@ from typing import Never, cast
 
 from .decision_journal import DecisionJournal, EvidenceBinding
 from .lineage import RevisionKey
+from .multimodal_index import MAX_BYTES, embedding_bases, manifest, rebuild as rebuild_multimodal, review as review_multimodal
+from .multimodal_rank import query as multimodal_query
+from .multimodal_types import observation
+from .rights import RightsScope, Use
 from .workstation_files import (
     atomic_write, config, create_private, digest_value, keys, json_private, locked, private_dir, read_private,
 )
@@ -118,6 +122,20 @@ def _parser() -> argparse.ArgumentParser:
     current = commands.add_parser("reconcile")
     current.add_argument("--current-journal", type=Path, required=True)
     current.add_argument("--journal-sha256", required=True)
+    admit = commands.add_parser("multimodal-admit")
+    admit.add_argument("--approval", type=Path, required=True)
+    withdraw = commands.add_parser("multimodal-withdraw")
+    withdraw.add_argument("--withdrawal", type=Path, required=True)
+    multimodal_load = commands.add_parser("multimodal-load")
+    multimodal_load.add_argument("--catalog", type=Path, required=True)
+    multimodal_load.add_argument("--byte-budget", type=int, default=MAX_BYTES)
+    embed = commands.add_parser("multimodal-embedding-bases")
+    embed.add_argument("--selection", type=Path, required=True)
+    embed.add_argument("--output", type=Path, required=True)
+    multimodal_find = commands.add_parser("multimodal-search")
+    multimodal_find.add_argument("--query-file", type=Path, required=True)
+    multimodal_find.add_argument("--output", type=Path, required=True)
+    commands.add_parser("multimodal-purge")
     return parser
 
 
@@ -154,6 +172,29 @@ def _operation(args: argparse.Namespace, native: Path | None) -> tuple[dict, int
             return {"status": "reconciled", "rebuild_required": True}, 0
         if quarantined(root):
             raise PermissionError("restored_workstation_requires_reconciliation")
+        if command in {"multimodal-admit", "multimodal-withdraw", "multimodal-load", "multimodal-search",
+                       "multimodal-purge", "multimodal-embedding-bases"}:
+            scope = RightsScope(Use.INDEX, selected.territory, "multimodal-index", selected.purpose, selected.article)
+            with DecisionJournal(root / "journal", reviewers=selected.reviewers) as journal:
+                if command == "multimodal-admit":
+                    approval = keys(json_private(args.approval), "observation reason")
+                    identifier = journal.add_observation(observation(approval["observation"]),
+                                                         reviewer=selected.operator, reason=approval["reason"])
+                    return {"observation_id": identifier}, 0
+                if command == "multimodal-withdraw":
+                    withdrawal = keys(json_private(args.withdrawal), "key reason")
+                    key = RevisionKey(**keys(withdrawal["key"], "namespace identifier revision"))
+                    journal.withdraw_observation(key, reviewer=selected.operator, reason=withdrawal["reason"])
+                    return {"status": "withdrawn"}, 0
+                if command == "multimodal-load":
+                    entries = manifest(json_private(args.catalog))
+                    return rebuild_multimodal(root, journal, scope, selected.operator, entries, byte_budget=args.byte_budget), 0
+                if command == "multimodal-embedding-bases":
+                    return {"embedding_bases": embedding_bases(journal, scope, manifest(json_private(args.selection)), args.output)}, 0
+                if command == "multimodal-search":
+                    request = multimodal_query(json_private(args.query_file))
+                    return review_multimodal(root, journal, scope, selected.operator, request=request, output=args.output), 0
+                return review_multimodal(root, journal, scope, selected.operator), 0
         if command == "runtime-plan":
             proposed = plan(selected.profile, hardware(), json_private(args.manifest))
             if args.command_output is not None and proposed.ready:
