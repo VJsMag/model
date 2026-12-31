@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VJs Mag publication discovery</title>
+<style>
+:root { color-scheme: dark; --text: #f0eee5; --muted: #b6bdc2; --accent: #c8fd81; --line: #334049; --surface: #111922; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #0c1218; color: var(--text); font: 1rem/1.6 system-ui, sans-serif; }
+main { width: min(100% - 2rem, 64rem); margin: 3rem auto; }
+h1 { margin: 0 0 .45rem; line-height: 1.07; letter-spacing: -.055em; font-size: clamp(2.4rem, 6vw, 4.7rem); max-width: 13ch; }
+.intro { color: var(--muted); margin: 0 0 1.5rem; }
+form { display: grid; grid-template-columns: minmax(0, 3fr) repeat(2, minmax(8rem, 1fr)) auto; gap: .75rem; align-items: end;
+       padding: 1rem; background: var(--surface); border: 1px solid var(--line); border-radius: .65rem; }
+label { display: grid; gap: .24rem; color: var(--muted); font-size: .88rem; }
+input,select,button { min-width: 0; width: 100%; color: var(--text); background: #0c1218; border: 1px solid #53656e;
+    padding: .62rem .7rem; border-radius: .32rem; font: inherit; min-height: 2.8rem; }
+button { color: #17220d; background: var(--accent); border-color: var(--accent); font-weight: 650; cursor: pointer; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+output { display: block; color: var(--muted); padding: 1.25rem 0 .5rem; }
+article { border-top: 1px solid var(--line); padding: 1rem 0 1.15rem; overflow-wrap: anywhere; }
+h2 { font-size: 1.23rem; margin: 0; line-height: 1.35; }
+a { color: var(--text); text-underline-offset: .22em; }
+a:hover { color: var(--accent); }
+p { margin: .35rem 0 0; }
+.meta { color: var(--muted); font-size: .84rem; }
+mark { background: #405f31; color: #f4ffe9; padding: 0 .08em; }
+@media (max-width: 45rem) {
+  main { margin-top: 1.7rem; }
+  form { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .query, button { grid-column: 1 / -1; }
+}
+</style>
+</head>
+<body>
+<main>
+<h1>VJs Mag publication discovery</h1>
+<p class="intro">Search the loaded public snapshot by article, practitioner, equipment or technical term.</p>
+<form id="search">
+  <label class="query">Search query<input id="query" type="search" maxlength="160" placeholder="Try Sónar, DXV3 or line-check slate"></label>
+  <label>Topic<select id="topic"><option value="">All topics</option></select></label>
+  <label>Sort<select id="sort"><option value="relevance">Relevance</option><option value="newest">Newest first</option></select></label>
+  <button type="submit">Search</button>
+</form>
+<output id="summary" aria-live="polite"></output>
+<section id="results" aria-label="Search results"></section>
+</main>
+<script type="application/json" id="public-data">__PUBLIC_DATA__</script>
+<script>
+__ENGINE__
+</script>
+<script>
+"use strict";
+const publicSnapshot = JSON.parse(document.getElementById("public-data").textContent);
+const publicIndex = VJsDiscovery.makeIndex(publicSnapshot);
+const form = document.getElementById("search");
+const q = document.getElementById("query");
+const topic = document.getElementById("topic");
+const sort = document.getElementById("sort");
+const summary = document.getElementById("summary");
+const results = document.getElementById("results");
+const topics = new Map();
+for (const record of publicSnapshot.documents) {
+  for (const tag of record.topics) {
+    const key = VJsDiscovery.fold(tag);
+    if (!topics.has(key)) topics.set(key, tag);
+  }
+}
+for (const tag of [...topics.values()].sort((a, b) => a.localeCompare(b))) {
+  const choice = document.createElement("option");
+  choice.value = tag;
+  choice.textContent = tag;
+  topic.append(choice);
+}
+
+function element(tag, value) {
+  const node = document.createElement(tag);
+  node.textContent = value;
+  return node;
+}
+
+const fieldLabels = { title: "Title", heading: "Heading", description: "Description", body: "Article text",
+  topic: "Topic", author: "Author", artist: "Artist", festival: "Festival", venue: "Venue", software: "Software",
+  version: "Version", model: "Equipment model", protocol: "Protocol", codec: "Codec", asset: "Media",
+  entity: "Related entity", alias: "Entity alias", label: "Article type" };
+const matchLabels = { identifier: "Exact identifier", literal: "Text match", alias: "Entity alias",
+  synonym: "Synonym match", typo: "Spelling suggestion" };
+
+function display() {
+  results.replaceChildren();
+  if (!q.value.trim()) {
+    summary.textContent = `${publicSnapshot.documents.length} articles in this snapshot. Enter a search query.`;
+    return;
+  }
+  const found = VJsDiscovery.search(publicIndex, q.value, { topic: topic.value, sort: sort.value, limit: 20 });
+  summary.textContent = found.length ? `Showing ${found.length} ${found.length === 1 ? "match" : "matches"}.` : "No matching articles.";
+  for (const hit of found) {
+    const row = document.createElement("article");
+    const link = element("a", hit.title);
+    link.href = new URL(hit.path, publicSnapshot.origin).href;
+    const heading = document.createElement("h2");
+    heading.append(link);
+    const info = element("p", [hit.date, ...hit.authors, ...hit.topics].join(" · "));
+    info.className = "meta";
+    const why = element("p", `${matchLabels[hit.match]} · ${fieldLabels[hit.snippet.field]} · ${hit.matchedTerms.join(", ")}`);
+    why.className = "meta";
+    const excerpt = document.createElement("p");
+    const snippet = hit.snippet;
+    let offset = 0;
+    if (snippet.leading) excerpt.append("…");
+    for (const [start, end] of snippet.highlights) {
+      excerpt.append(snippet.text.slice(offset, start), element("mark", snippet.text.slice(start, end)));
+      offset = end;
+    }
+    excerpt.append(snippet.text.slice(offset));
+    if (snippet.trailing) excerpt.append("…");
+    row.append(heading, info, why, excerpt);
+    results.append(row);
+  }
+}
+form.addEventListener("submit", (event) => { event.preventDefault(); display(); });
+topic.addEventListener("change", display);
+sort.addEventListener("change", display);
+display();
+</script>
+</body>
+</html>

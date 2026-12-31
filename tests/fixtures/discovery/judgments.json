@@ -1,0 +1,485 @@
+{
+  "schema_version": 1,
+  "judgments": [
+    {
+      "query": "Sonar",
+      "relevant": {
+        "sonar-review": 3,
+        "sonar-interview": 3
+      },
+      "topic": "",
+      "top": [
+        "sonar-review",
+        "sonar-interview"
+      ],
+      "group": "known"
+    },
+    {
+      "query": "Sónar",
+      "relevant": {
+        "sonar-review": 3,
+        "sonar-interview": 3
+      },
+      "topic": "",
+      "top": [
+        "sonar-review",
+        "sonar-interview"
+      ],
+      "group": "known"
+    },
+    {
+      "query": "DXV3",
+      "relevant": {
+        "frame-guide": 3
+      },
+      "topic": "",
+      "top": [
+        "frame-guide"
+      ],
+      "group": "known"
+    },
+    {
+      "query": "line-check slate",
+      "relevant": {
+        "ndi-guide": 3
+      },
+      "topic": "",
+      "top": [
+        "ndi-guide"
+      ],
+      "group": "known"
+    },
+    {
+      "query": "NDI",
+      "relevant": {
+        "ndi-guide": 3,
+        "ndi-network": 3
+      },
+      "topic": "",
+      "top": [
+        "ndi-guide",
+        "ndi-network"
+      ],
+      "group": "known"
+    },
+    {
+      "query": "cue sheet",
+      "relevant": {
+        "cue-handoff": 3,
+        "cue-timing": 3,
+        "ndi-guide": 2
+      },
+      "topic": "",
+      "top": [
+        "cue-handoff",
+        "cue-timing",
+        "ndi-guide"
+      ],
+      "group": "known"
+    },
+    {
+      "query": "DXV30",
+      "relevant": {
+        "dxv-decoy": 3
+      },
+      "topic": "",
+      "top": [
+        "dxv-decoy"
+      ],
+      "group": "exact"
+    },
+    {
+      "query": "7.22.1",
+      "relevant": {
+        "release-current": 3,
+        "frame-guide": 2
+      },
+      "topic": "",
+      "top": [],
+      "group": "exact"
+    },
+    {
+      "query": "7.22",
+      "relevant": {
+        "release-archived": 3
+      },
+      "topic": "",
+      "top": [
+        "release-archived"
+      ],
+      "group": "exact"
+    },
+    {
+      "query": "QL-10",
+      "relevant": {
+        "ql10": 3
+      },
+      "topic": "",
+      "top": [
+        "ql10"
+      ],
+      "group": "exact"
+    },
+    {
+      "query": "QL-100",
+      "relevant": {
+        "ql100": 3
+      },
+      "topic": "",
+      "top": [
+        "ql100"
+      ],
+      "group": "exact"
+    },
+    {
+      "query": "RTX 4090",
+      "relevant": {
+        "gpu": 3
+      },
+      "topic": "",
+      "top": [
+        "gpu"
+      ],
+      "group": "exact"
+    },
+    {
+      "query": "LZ-240",
+      "relevant": {
+        "led": 3
+      },
+      "topic": "",
+      "top": [
+        "led"
+      ],
+      "group": "exact"
+    },
+    {
+      "query": "PX-420U",
+      "relevant": {
+        "projection": 3
+      },
+      "topic": "",
+      "top": [
+        "projection"
+      ],
+      "group": "exact"
+    },
+    {
+      "query": "SMPTE ST 2110-20",
+      "relevant": {
+        "ptp": 3
+      },
+      "topic": "",
+      "top": [
+        "ptp"
+      ],
+      "group": "exact"
+    },
+    {
+      "query": "BT.2020",
+      "relevant": {
+        "hdr": 3
+      },
+      "topic": "",
+      "top": [],
+      "group": "punctuation"
+    },
+    {
+      "query": "2.4.0",
+      "relevant": {
+        "aces": 3
+      },
+      "topic": "",
+      "top": [
+        "aces"
+      ],
+      "group": "exact"
+    },
+    {
+      "query": "(DXV3)",
+      "relevant": {
+        "frame-guide": 3
+      },
+      "topic": "",
+      "top": [
+        "frame-guide"
+      ],
+      "group": "punctuation"
+    },
+    {
+      "query": "GuEst VJ",
+      "relevant": {
+        "ndi-guide": 3
+      },
+      "topic": "",
+      "top": [],
+      "group": "general"
+    },
+    {
+      "query": "Elise Nunez",
+      "relevant": {
+        "sonar-review": 3,
+        "sonar-interview": 3
+      },
+      "topic": "",
+      "top": [],
+      "group": "accent"
+    },
+    {
+      "query": "Ana Martín",
+      "relevant": {
+        "sonar-review": 3,
+        "sonar-interview": 3
+      },
+      "topic": "",
+      "top": [],
+      "group": "accent"
+    },
+    {
+      "query": "Zoe Vieira",
+      "relevant": {
+        "ndi-guide": 3
+      },
+      "topic": "",
+      "top": [],
+      "group": "accent"
+    },
+    {
+      "query": "Yūki Mori",
+      "relevant": {
+        "osc": 3
+      },
+      "topic": "",
+      "top": [],
+      "group": "accent"
+    },
+    {
+      "query": "Luz do Mar",
+      "relevant": {
+        "festival": 3
+      },
+      "topic": "",
+      "top": [],
+      "group": "accent"
+    },
+    {
+      "query": "Ateneu do Porto",
+      "relevant": {
+        "exhibition": 3
+      },
+      "topic": "",
+      "top": [],
+      "group": "general"
+    },
+    {
+      "query": "MC Visuals",
+      "relevant": {
+        "interview": 3
+      },
+      "topic": "",
+      "top": [],
+      "group": "entity"
+    },
+    {
+      "query": "Network Device Interface",
+      "relevant": {
+        "ndi-guide": 3,
+        "ndi-network": 2
+      },
+      "topic": "",
+      "top": [],
+      "group": "synonym"
+    },
+    {
+      "query": "cartographie vidéo",
+      "relevant": {
+        "projection": 3
+      },
+      "topic": "",
+      "top": [],
+      "group": "synonym"
+    },
+    {
+      "query": "sous-titres",
+      "relevant": {
+        "asr": 3
+      },
+      "topic": "",
+      "top": [],
+      "group": "synonym"
+    },
+    {
+      "query": "folha de cues",
+      "relevant": {
+        "cue-handoff": 3,
+        "cue-timing": 3,
+        "ndi-guide": 2
+      },
+      "topic": "",
+      "top": [],
+      "group": "synonym"
+    },
+    {
+      "query": "mire de contrôle",
+      "relevant": {
+        "ndi-guide": 3
+      },
+      "topic": "",
+      "top": [],
+      "group": "synonym"
+    },
+    {
+      "query": "cinéma en direct",
+      "relevant": {
+        "festival": 3
+      },
+      "topic": "",
+      "top": [],
+      "group": "synonym"
+    },
+    {
+      "query": "multidiffusion",
+      "relevant": {
+        "ndi-network": 3
+      },
+      "topic": "",
+      "top": [],
+      "group": "synonym"
+    },
+    {
+      "query": "homographie",
+      "relevant": {
+        "projection": 3
+      },
+      "topic": "",
+      "top": [],
+      "group": "synonym"
+    },
+    {
+      "query": "pas de pixel",
+      "relevant": {
+        "led": 3
+      },
+      "topic": "",
+      "top": [],
+      "group": "synonym"
+    },
+    {
+      "query": "homogrpahy",
+      "relevant": {
+        "projection": 3
+      },
+      "topic": "",
+      "top": [],
+      "group": "typo"
+    },
+    {
+      "query": "calibraing planar",
+      "relevant": {
+        "projection": 3
+      },
+      "topic": "",
+      "top": [],
+      "group": "typo"
+    },
+    {
+      "query": "projection mappng",
+      "relevant": {
+        "projection": 3
+      },
+      "topic": "",
+      "top": [],
+      "group": "typo"
+    },
+    {
+      "query": "vtt",
+      "relevant": {
+        "asr": 3
+      },
+      "topic": "",
+      "top": [],
+      "group": "media"
+    },
+    {
+      "query": "rehearsal slate",
+      "relevant": {
+        "ndi-guide": 3
+      },
+      "topic": "",
+      "top": [],
+      "group": "media"
+    },
+    {
+      "query": "OpenColorIO",
+      "relevant": {
+        "aces": 3
+      },
+      "topic": "",
+      "top": [],
+      "group": "general"
+    },
+    {
+      "query": "PTP",
+      "relevant": {
+        "ptp": 3,
+        "aes": 2
+      },
+      "topic": "",
+      "top": [],
+      "group": "general"
+    },
+    {
+      "query": "RTX 4099",
+      "relevant": {},
+      "topic": "",
+      "top": [],
+      "group": "no_answer"
+    },
+    {
+      "query": "DXV99",
+      "relevant": {},
+      "topic": "",
+      "top": [],
+      "group": "no_answer"
+    },
+    {
+      "query": "7.22.10",
+      "relevant": {},
+      "topic": "",
+      "top": [],
+      "group": "no_answer"
+    },
+    {
+      "query": "lunar submarine",
+      "relevant": {},
+      "topic": "",
+      "top": [],
+      "group": "no_answer"
+    },
+    {
+      "query": "<script>surprise</script>",
+      "relevant": {},
+      "topic": "",
+      "top": [],
+      "group": "no_answer"
+    },
+    {
+      "query": "NDI",
+      "relevant": {
+        "ndi-guide": 3
+      },
+      "topic": "Rehearsal",
+      "top": [
+        "ndi-guide"
+      ],
+      "group": "facet"
+    },
+    {
+      "query": "Sonar",
+      "relevant": {},
+      "topic": "Audio",
+      "top": [],
+      "group": "no_answer"
+    }
+  ]
+}

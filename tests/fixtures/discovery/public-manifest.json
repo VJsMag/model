@@ -1,0 +1,115 @@
+{
+  "schema_version": 1,
+  "origin": "https://discovery.example.invalid",
+  "approved": [
+    {
+      "id": "sonar-review",
+      "sha256": "8a666f84e01d09720682d4896e149fb953faf766156f5f694c707e79e1300d97"
+    },
+    {
+      "id": "sonar-interview",
+      "sha256": "2af555429f2b120b2ca6a22864d2bc26b4393fd249e38c6469b7fb5ac1819f13"
+    },
+    {
+      "id": "frame-guide",
+      "sha256": "de9e0cfd84281e7c634696bbe4adff897333bb378855dfac20b4f7515feb333a"
+    },
+    {
+      "id": "dxv-decoy",
+      "sha256": "bbd0afc02f3a0702cb642edf2c990fbfd64b5c0f5cc5555d06ae919867ecbe66"
+    },
+    {
+      "id": "ndi-guide",
+      "sha256": "72f0185404013bc474587c55905a9d6cf665bb204d9873b9bca409ead8d73179"
+    },
+    {
+      "id": "ndi-network",
+      "sha256": "22be2d2f22da17e97dbd9f577a6f765f3ee99620bb68ac145968e808ec797a85"
+    },
+    {
+      "id": "cue-handoff",
+      "sha256": "f743bb5a4f9f4b853929b1d3a27421e3c057d230d8338540fdbddb7ff613ae15"
+    },
+    {
+      "id": "cue-timing",
+      "sha256": "4d6150e92543743f5390f1adb7611e9dc3fb8c5ea00ddda200895ae64cb90c46"
+    },
+    {
+      "id": "cue-mirror",
+      "sha256": "6b773dbb08fea4bfc1d41684aa8d0171131fcda346c518447b1df1a40d4770d9"
+    },
+    {
+      "id": "ql10",
+      "sha256": "ffd35cb5ac8d75153d80677181f176258f26f1801fedcb3d7d43a3d5668814c4"
+    },
+    {
+      "id": "ql100",
+      "sha256": "5db847ff3fc3c88a7599c51eef7ec90b8cf6057c9672bd993fce78db8b4bd4db"
+    },
+    {
+      "id": "gpu",
+      "sha256": "c981ef92c0241fdeb5e718aa192169533a3752042fcacc68c12992035ce0d563"
+    },
+    {
+      "id": "release-current",
+      "sha256": "e6cbc0eb5e564b56cba37a64d908c1a7af4cff9deff6f4dda392b7391ce73700"
+    },
+    {
+      "id": "release-archived",
+      "sha256": "a6cc272e1c05269bd0d047df78ad77a5e9875e2a37c97919a0d8deaa7a2da2f7"
+    },
+    {
+      "id": "projection",
+      "sha256": "780f0ffbce7d73ee6a4ff80e66f7a260ebf924244f333797f42fa7a7a9a3184d"
+    },
+    {
+      "id": "sdi",
+      "sha256": "9afd5883a6257e3f494f2ecced1b7a5200d14533ebc87ddc5814d48007e127f4"
+    },
+    {
+      "id": "ptp",
+      "sha256": "8c8b07901e5620e36f3d5b6d07d4e2e1f07c619745139ad0067a2406d44920e6"
+    },
+    {
+      "id": "aes",
+      "sha256": "59539a4fae04199d6e2ca5691c98580b4790385146cc1d0743cd00b6e9ffd355"
+    },
+    {
+      "id": "osc",
+      "sha256": "1986e3ff8e7a34dd199a109f4dbfe17f84ff6e012ac06e126c88ab984af4d856"
+    },
+    {
+      "id": "midi",
+      "sha256": "b09478a77211e69b20d530213519c01085effd95b451687c440bd2d79c42714e"
+    },
+    {
+      "id": "aces",
+      "sha256": "6d469559f3e23f7a43f04fb0e2be751f5c6e4e4799b771657ff94d4ff67c1524"
+    },
+    {
+      "id": "hdr",
+      "sha256": "f6309dd2f14b9f0e950bba1114439f9d9b8b9c3e3e80fcda4fe75ac0472431f7"
+    },
+    {
+      "id": "asr",
+      "sha256": "5d2ff79ea658db625020e420a9ac01a50b8a5c2c7f19ba322233dbe299b0becb"
+    },
+    {
+      "id": "interview",
+      "sha256": "d1924db1a3eb4ca638368178ab43be67002a716c3a5fa8e82864047589d5b036"
+    },
+    {
+      "id": "exhibition",
+      "sha256": "da3a1c2b4a2448dfb6d3f8ac7f91bf0353264348f1906eeb80b1e91b6dcb2b28"
+    },
+    {
+      "id": "festival",
+      "sha256": "4b8db676749b632f5c2f21072b8d4c7e77c3e59da7d67bea4f9656a81f255f4a"
+    },
+    {
+      "id": "led",
+      "sha256": "0960f817da6acedaf5636c12557eea18fb60a0f93fbee68e60a9cce99dd27387"
+    }
+  ],
+  "synonyms_sha256": "ea62dc8d0bffe10761db8daaeeb3f67f44f8119472096099cfe1489a2ff9dfef"
+}
