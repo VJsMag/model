@@ -15,6 +15,7 @@ from typing import Never, cast
 
 from .decision_journal import DecisionJournal, EvidenceBinding
 from .lineage import RevisionKey
+from .motion_local import motion
 from .workstation_files import (
     atomic_write, config, create_private, digest_value, keys, json_private, locked, private_dir, read_private,
 )
@@ -91,6 +92,9 @@ def _parser() -> argparse.ArgumentParser:
     new.add_argument("--journal-sha256")
     for command in ("doctor", "recover-index", "draft-list", "serve-status"):
         commands.add_parser(command)
+    motion_parser = commands.add_parser("motion")
+    motion_parser.add_argument("--request", type=Path, required=True)
+    motion_parser.add_argument("--output", type=Path, required=True)
     bind = commands.add_parser("bind")
     bind.add_argument("--approval", type=Path, required=True)
     load = commands.add_parser("load")
@@ -154,6 +158,8 @@ def _operation(args: argparse.Namespace, native: Path | None) -> tuple[dict, int
             return {"status": "reconciled", "rebuild_required": True}, 0
         if quarantined(root):
             raise PermissionError("restored_workstation_requires_reconciliation")
+        if command == "motion":
+            return motion(root, selected, args.request, args.output)
         if command == "runtime-plan":
             proposed = plan(selected.profile, hardware(), json_private(args.manifest))
             if args.command_output is not None and proposed.ready:

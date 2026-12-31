@@ -511,6 +511,33 @@ class DecisionJournal:
             key = self._decision("rights", request.component.id, asdict(request), asdict(result), now)
             return Decision(key, result)
 
+    @contextmanager
+    def media_snapshot_access(
+        self, source: RevisionKey, snapshot_sha256: str, component: RevisionKey,
+        requests: tuple[RightsRequest, ...], *, kinds: frozenset[MediaKind] | None = None,
+    ) -> Iterator[bool]:
+        """Hold current exact-source and component rights through bounded local presentation."""
+        if not requests or any(request.component != component for request in requests):
+            yield False
+            return
+        with self._store.transaction(self._clock()) as now:
+            origin = self._store.get("source", source.id)
+            media = self._store.get("media", component.id)
+            yield bool(
+                origin and media and not self._source_problem(source)
+                and origin.data["record"]["snapshot_sha256"] == snapshot_sha256
+                and RevisionKey(**media.data["record"]["source"]) == source
+                and (kinds is None or MediaKind(media.data["record"]["kind"]) in kinds)
+                and all(self._evaluate_rights(request, now).permitted for request in requests)
+            )
+
+    def permits_media_snapshot(
+        self, source: RevisionKey, snapshot_sha256: str, component: RevisionKey,
+        requests: tuple[RightsRequest, ...],
+    ) -> bool:
+        with self.media_snapshot_access(source, snapshot_sha256, component, requests) as allowed:
+            return allowed
+
     def supported_claim_citations(
         self, expected: tuple[ClaimRevision, ...], scope: RightsScope,
         source_requests: Mapping[RevisionKey, RightsRequest],
