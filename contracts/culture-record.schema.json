@@ -154,6 +154,9 @@
             "venue",
             "movement",
             "technique",
+            "institution",
+            "technology",
+            "historical_context",
             "interview",
             "recording",
             "publication"

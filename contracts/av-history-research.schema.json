@@ -1,0 +1,477 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vjsmag.example/contracts/av-history-research.schema.json",
+  "title": "Audiovisual history candidate",
+  "description": "One UTF-8 JSONL record. Exact claim, revision, role, temporal and permission checks also run in Python.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "revision",
+    "previous",
+    "subject",
+    "topic",
+    "source_role",
+    "source",
+    "evidence_id",
+    "attributed_to",
+    "observation"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "id": {
+      "$ref": "#/$defs/identifier"
+    },
+    "revision": {
+      "$ref": "#/$defs/identifier"
+    },
+    "previous": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/identifier"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "subject": {
+      "$ref": "#/$defs/entity"
+    },
+    "topic": {
+      "enum": [
+        "visual_music",
+        "experimental_film",
+        "expanded_cinema",
+        "video_synthesis",
+        "video_art",
+        "vj_culture",
+        "live_cinema",
+        "interactive_installation",
+        "generative_art",
+        "audiovisual_composition",
+        "immersive_media",
+        "demoscene",
+        "media_art"
+      ]
+    },
+    "source_role": {
+      "enum": [
+        "primary_documentation",
+        "artist_testimony",
+        "academic_scholarship",
+        "critical_interpretation",
+        "promotional_language"
+      ]
+    },
+    "source": {
+      "$ref": "#/$defs/source"
+    },
+    "evidence_id": {
+      "$ref": "#/$defs/digest"
+    },
+    "attributed_to": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/entity"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "observation": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/date"
+        },
+        {
+          "$ref": "#/$defs/influence"
+        },
+        {
+          "$ref": "#/$defs/reading"
+        },
+        {
+          "$ref": "#/$defs/context"
+        },
+        {
+          "$ref": "#/$defs/terminology"
+        },
+        {
+          "$ref": "#/$defs/translation_note"
+        },
+        {
+          "$ref": "#/$defs/credit"
+        },
+        {
+          "$ref": "#/$defs/promotion"
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "maxLength": 96,
+      "pattern": "^[a-z0-9]+(?:[-_][a-z0-9]+)*$"
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "minLength": 64,
+      "maxLength": 64
+    },
+    "language": {
+      "type": "string",
+      "maxLength": 40,
+      "pattern": "^[a-zA-Z]{2,8}(?:-[a-zA-Z0-9]{1,8})*$"
+    },
+    "entity": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "node_digest"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "node_digest": {
+          "$ref": "#/$defs/digest"
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "namespace",
+        "identifier",
+        "revision"
+      ],
+      "properties": {
+        "namespace": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "identifier": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      }
+    },
+    "span": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "start",
+        "end",
+        "approximate"
+      ],
+      "properties": {
+        "start": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "end": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "approximate": {
+          "type": "boolean"
+        }
+      },
+      "anyOf": [
+        {
+          "properties": {
+            "start": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        },
+        {
+          "properties": {
+            "end": {
+              "type": "string",
+              "format": "date"
+            }
+          }
+        }
+      ]
+    },
+    "date": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "slot",
+        "role",
+        "during"
+      ],
+      "properties": {
+        "kind": {
+          "const": "date"
+        },
+        "slot": {
+          "$ref": "#/$defs/identifier"
+        },
+        "role": {
+          "enum": [
+            "creation",
+            "screening",
+            "exhibition",
+            "performance",
+            "publication",
+            "archival_capture"
+          ]
+        },
+        "during": {
+          "$ref": "#/$defs/span"
+        }
+      }
+    },
+    "influence": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "precursor",
+        "basis"
+      ],
+      "properties": {
+        "kind": {
+          "const": "influence"
+        },
+        "precursor": {
+          "$ref": "#/$defs/entity"
+        },
+        "basis": {
+          "enum": [
+            "documented_encounter",
+            "artist_acknowledgement",
+            "interpretive_proposal",
+            "formal_resemblance"
+          ]
+        }
+      }
+    },
+    "reading": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "axis",
+        "summary"
+      ],
+      "properties": {
+        "kind": {
+          "const": "reading"
+        },
+        "axis": {
+          "enum": [
+            "form",
+            "labor",
+            "audience",
+            "technology",
+            "institutions",
+            "historical_context"
+          ]
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 768
+        }
+      }
+    },
+    "context": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "region",
+        "local_context",
+        "axis"
+      ],
+      "properties": {
+        "kind": {
+          "const": "context"
+        },
+        "region": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "local_context": {
+          "$ref": "#/$defs/entity"
+        },
+        "axis": {
+          "enum": [
+            "form",
+            "labor",
+            "audience",
+            "technology",
+            "institutions",
+            "historical_context"
+          ]
+        }
+      }
+    },
+    "terminology": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "term",
+        "locale",
+        "use",
+        "event",
+        "attested_from"
+      ],
+      "properties": {
+        "kind": {
+          "const": "terminology"
+        },
+        "term": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "locale": {
+          "$ref": "#/$defs/language"
+        },
+        "use": {
+          "enum": [
+            "contemporary",
+            "retrospective",
+            "unknown"
+          ]
+        },
+        "event": {
+          "$ref": "#/$defs/span"
+        },
+        "attested_from": {
+          "anyOf": [
+            {
+              "type": "string",
+              "format": "date"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "translation_note": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "original_locale",
+        "reading_locale",
+        "status",
+        "note"
+      ],
+      "properties": {
+        "kind": {
+          "const": "translation_note"
+        },
+        "original_locale": {
+          "$ref": "#/$defs/language"
+        },
+        "reading_locale": {
+          "$ref": "#/$defs/language"
+        },
+        "status": {
+          "enum": [
+            "contested",
+            "context_dependent",
+            "unresolved"
+          ]
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        }
+      }
+    },
+    "credit": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "contributor",
+        "role",
+        "status"
+      ],
+      "properties": {
+        "kind": {
+          "const": "credit"
+        },
+        "contributor": {
+          "$ref": "#/$defs/entity"
+        },
+        "role": {
+          "enum": [
+            "creator",
+            "performer",
+            "collaborator"
+          ]
+        },
+        "status": {
+          "enum": [
+            "documented",
+            "provisional",
+            "disputed"
+          ]
+        }
+      }
+    },
+    "promotion": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "summary"
+      ],
+      "properties": {
+        "kind": {
+          "const": "promotion"
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        }
+      }
+    }
+  }
+}
