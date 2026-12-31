@@ -39,14 +39,23 @@ class LocalVision:
         digest_value(frame_digest)
         if max(sample.width, sample.height) > SAMPLE_EDGE or len(cues) > 32:
             raise ValueError("vision_request_limit")
-        identity = self._identity()
-        payload = encode({
+        raw = self.exchange({
             "schema": 1, "task": "composition_cues", "profile": PROFILE,
-            "frame_sha256": frame_digest, "sample_sha256": sample.digest, "model_sha256": self.model_sha256,
+            "frame_sha256": frame_digest, "sample_sha256": sample.digest,
             "width": sample.width, "height": sample.height,
             "rgb_base64": b64encode(sample.rgb).decode("ascii"),
             "cues": [asdict(cue) for cue in cues],
         })
+        if set(raw) != {"model_sha256", "frame_sha256", "suggestions"}:
+            raise ValueError("invalid_composition_vision_response")
+        return {"frame_sha256": raw["frame_sha256"], "suggestions": raw["suggestions"]}
+
+    def exchange(self, request: dict) -> dict:
+        """Share the checked local transport with other closed-vocabulary tasks."""
+        identity = self._identity()
+        payload = encode({**request, "model_sha256": self.model_sha256})
+        if len(payload) > 1024**2:
+            raise ValueError("vision_request_limit")
         until = time.monotonic() + _TIMEOUT
         with socket.socket(socket.AF_UNIX, socket.SOCK_STREAM) as peer:
             peer.settimeout(_TIMEOUT)
@@ -63,10 +72,9 @@ class LocalVision:
             if not 1 <= size <= _MAX_REPLY:
                 raise ValueError("vision_response_limit")
             raw = json.loads(_receive(peer, size, until), object_pairs_hook=unique)
-        if (type(raw) is not dict or set(raw) != {"model_sha256", "frame_sha256", "suggestions"}
-                or raw["model_sha256"] != self.model_sha256):
+        if type(raw) is not dict or raw.get("model_sha256") != self.model_sha256:
             raise ValueError("vision_model_identity_mismatch")
-        return {"frame_sha256": raw["frame_sha256"], "suggestions": raw["suggestions"]}
+        return raw
 
 
 def _receive(peer: socket.socket, size: int, deadline: float) -> bytes:

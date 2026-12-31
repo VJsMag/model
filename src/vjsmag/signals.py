@@ -186,7 +186,8 @@ def _incomplete(port: Port, device: Device) -> str | None:
     return None
 
 
-def _port_conflict(port: Port) -> str | None:
+def port_interface_conflict(port: Port) -> str | None:
+    """Check declared protocol, essence, transport, connector and applicable clock constraints."""
     if port.protocol is None or port.transport is None:
         return None
     if port.essence not in _PROTOCOL_ESSENCES[port.protocol]:
@@ -353,7 +354,7 @@ class SignalGraph:
             missing = _incomplete(port, self._devices[port.device])
             if missing:
                 return result(Verdict.UNKNOWN, missing)
-            conflict = _port_conflict(port)
+            conflict = port_interface_conflict(port)
             if conflict:
                 verdict = Verdict.UNKNOWN if conflict in {"st2110_profile_unconfirmed", "unmodeled_connector_or_transport"} else Verdict.INCOMPATIBLE
                 return result(verdict, conflict)

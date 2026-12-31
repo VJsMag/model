@@ -70,6 +70,8 @@ Inspect the generated private files locally. The selection file is a JSON array 
 
 Use `composition` to prepare a private review report from an exact, rights-cleared sRGB image or timed frame package. The report keeps raster measurements, possible interpretive readings and any local vision suggestions distinct. [Composition workflow and reviewer rubric](visual-composition.md)
 
+Use `diagram` to prepare a private, pixel-addressed graph from a cleared technical drawing. It reports unresolved connections and can check visible terminals against independently reviewed specifications. [Diagram input, graph review and evaluation](technical-diagrams.md)
+
 ## Optional local inference
 
 Use a privately staged, approved runtime binary or launcher and model artifacts already on disk. Pin every model file and the runtime executable with SHA-256. Establish the license and any use limits before admitting a model. The manifest declares schema `1`, `backend`, absolute `directory`, `files` as name-to-digest mapping, absolute `executable`, `executable_sha256`, `license_file`, `license`, `quantization`, loopback `host`, `port`, `context`, `layers`, `kv_heads`, `head_dim` and `cache_bytes`. Only the approved files may be present in the model directory. Use owner-only permissions for it, the executable, manifest and model files.
