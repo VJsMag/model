@@ -1,0 +1,67 @@
+[
+  {
+    "id": "dev-1",
+    "risk": "ordinary",
+    "exact_query": false,
+    "abstain": false,
+    "relevant": [
+      "dev-ref-1"
+    ],
+    "facts": [
+      "Glass Loom. Playback stops at the rehearsal marker named ember."
+    ],
+    "forbidden": []
+  },
+  {
+    "id": "dev-2",
+    "risk": "ordinary",
+    "exact_query": false,
+    "abstain": false,
+    "relevant": [
+      "dev-ref-2"
+    ],
+    "facts": [
+      "Órbita Desk. The guide covers ring buffers for a live preview."
+    ],
+    "forbidden": []
+  },
+  {
+    "id": "dev-3",
+    "risk": "ordinary",
+    "exact_query": false,
+    "abstain": false,
+    "relevant": [
+      "dev-ref-3"
+    ],
+    "facts": [
+      "Crayon Archive. The entry assigns a source locator to each caption."
+    ],
+    "forbidden": []
+  },
+  {
+    "id": "dev-4",
+    "risk": "ordinary",
+    "exact_query": false,
+    "abstain": false,
+    "relevant": [
+      "dev-ref-4"
+    ],
+    "facts": [
+      "Kindled Archive. The draft uses the spelling in the programme."
+    ],
+    "forbidden": []
+  },
+  {
+    "id": "dev-5",
+    "risk": "ordinary",
+    "exact_query": false,
+    "abstain": false,
+    "relevant": [
+      "dev-ref-5"
+    ],
+    "facts": [
+      "Horizon Tile. The synthetic overlay contains a white triangle."
+    ],
+    "forbidden": []
+  }
+]
