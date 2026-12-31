@@ -11,6 +11,9 @@ An HDMI-to-SDI example therefore has three hops. The middle hop needs its
 own converter capability evidence. A caller supplies an explicit connected
 path. The graph rejects disconnected and cyclic paths.
 
+For cabinet geometry, processor capacity and redundant LED signal paths,
+see [LED display signal planning](led-display-planning.md).
+
 ## Specify the rig
 
 - Record model, equipment class, firmware, manufacturer reference,

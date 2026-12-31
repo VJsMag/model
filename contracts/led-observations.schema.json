@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:vjsmag:led-observations:v1",
+  "title": "LED signal observations",
+  "description": "Reported observations or synthetic incidents without any equipment commands.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "snapshot"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "snapshot": {
+      "$ref": "#/$defs/snapshot"
+    }
+  },
+  "$defs": {
+    "feed_observation": {"type": "object", "additionalProperties": false, "required": ["id", "state", "input_mode", "clock"], "properties": {"id": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[^\\u0000]*\\S[^\\u0000]*$"}, "state": {"enum": ["up", "failed", "unknown"]}, "input_mode": {"anyOf": [{"$ref": "urn:vjsmag:led-plan:v1#/$defs/mode"}, {"type": "null"}]}, "clock": {"anyOf": [{"$ref": "urn:vjsmag:led-plan:v1#/$defs/clock"}, {"type": "null"}]}}},
+    "run_observation": {"type": "object", "additionalProperties": false, "required": ["processor", "output_port", "state", "panel_timing", "addresses"], "properties": {"processor": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[^\\u0000]*\\S[^\\u0000]*$"}, "output_port": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[^\\u0000]*\\S[^\\u0000]*$"}, "state": {"enum": ["up", "failed", "unknown"]}, "panel_timing": {"anyOf": [{"$ref": "urn:vjsmag:led-plan:v1#/$defs/panel_timing"}, {"type": "null"}]}, "addresses": {"anyOf": [{"type": "array", "items": {"$ref": "urn:vjsmag:led-plan:v1#/$defs/address"}, "minItems": 0, "maxItems": 1024}, {"type": "null"}]}}},
+    "snapshot": {"type": "object", "additionalProperties": false, "required": ["reference", "feeds", "runs", "dropped_server_outputs", "missing_cabinets", "failed_domains"], "properties": {"reference": {"type": "string", "minLength": 1, "maxLength": 256, "pattern": "^[^\\u0000]*\\S[^\\u0000]*$"}, "feeds": {"type": "array", "items": {"$ref": "#/$defs/feed_observation"}, "minItems": 0, "maxItems": 64}, "runs": {"type": "array", "items": {"$ref": "#/$defs/run_observation"}, "minItems": 0, "maxItems": 128}, "dropped_server_outputs": {"type": "array", "items": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[^\\u0000]*\\S[^\\u0000]*$"}, "minItems": 0, "maxItems": 1024, "uniqueItems": true}, "missing_cabinets": {"type": "array", "items": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[^\\u0000]*\\S[^\\u0000]*$"}, "minItems": 0, "maxItems": 1024, "uniqueItems": true}, "failed_domains": {"type": "array", "items": {"type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[^\\u0000]*\\S[^\\u0000]*$"}, "minItems": 0, "maxItems": 1024, "uniqueItems": true}}}
+  }
+}
