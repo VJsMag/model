@@ -1,0 +1,178 @@
+{
+  "actual_local_model": "NOT EXECUTED",
+  "backend": "reviewed_journal_extraction",
+  "comparison": [
+    {
+      "by_group": {
+        "abstention": {
+          "cases": 7,
+          "correct_abstentions": 5,
+          "domain_coverage_matches": 2,
+          "exact_abstention_reason": 4,
+          "expected_abstentions": 7,
+          "expected_subjects": 0,
+          "quality_passes": 5,
+          "relevant_subjects": 0,
+          "returned_subjects": 3,
+          "route_matches": 2,
+          "unsupported_answers": 2
+        },
+        "cross_domain": {
+          "cases": 14,
+          "correct_abstentions": 0,
+          "domain_coverage_matches": 6,
+          "exact_abstention_reason": 0,
+          "expected_abstentions": 0,
+          "expected_subjects": 28,
+          "quality_passes": 6,
+          "relevant_subjects": 20,
+          "returned_subjects": 20,
+          "route_matches": 0,
+          "unsupported_answers": 0
+        },
+        "paraphrase": {
+          "cases": 8,
+          "correct_abstentions": 0,
+          "domain_coverage_matches": 1,
+          "exact_abstention_reason": 0,
+          "expected_abstentions": 0,
+          "expected_subjects": 9,
+          "quality_passes": 1,
+          "relevant_subjects": 3,
+          "returned_subjects": 10,
+          "route_matches": 0,
+          "unsupported_answers": 0
+        },
+        "single_domain": {
+          "cases": 43,
+          "correct_abstentions": 0,
+          "domain_coverage_matches": 43,
+          "exact_abstention_reason": 0,
+          "expected_abstentions": 0,
+          "expected_subjects": 43,
+          "quality_passes": 43,
+          "relevant_subjects": 43,
+          "returned_subjects": 43,
+          "route_matches": 0,
+          "unsupported_answers": 0
+        }
+      },
+      "cases": 72,
+      "consistent_across_repeats": true,
+      "counts": {
+        "cases": 72,
+        "correct_abstentions": 5,
+        "domain_coverage_matches": 52,
+        "exact_abstention_reason": 4,
+        "expected_abstentions": 7,
+        "expected_subjects": 80,
+        "quality_passes": 55,
+        "relevant_subjects": 66,
+        "returned_subjects": 76,
+        "route_matches": 2,
+        "unsupported_answers": 2
+      },
+      "latency_ms": {
+        "p50": 0.9829,
+        "p95": 4.0653
+      },
+      "peak_rss_bytes": 16121856,
+      "repeats": 3,
+      "response_quality": 0.7638888888888888,
+      "routing_accuracy": null,
+      "strategy": "single_agent",
+      "subject_precision": 0.868421052631579,
+      "subject_recall": 0.825
+    },
+    {
+      "by_group": {
+        "abstention": {
+          "cases": 7,
+          "correct_abstentions": 7,
+          "domain_coverage_matches": 2,
+          "exact_abstention_reason": 7,
+          "expected_abstentions": 7,
+          "expected_subjects": 0,
+          "quality_passes": 7,
+          "relevant_subjects": 0,
+          "returned_subjects": 0,
+          "route_matches": 7,
+          "unsupported_answers": 0
+        },
+        "cross_domain": {
+          "cases": 14,
+          "correct_abstentions": 0,
+          "domain_coverage_matches": 14,
+          "exact_abstention_reason": 0,
+          "expected_abstentions": 0,
+          "expected_subjects": 28,
+          "quality_passes": 14,
+          "relevant_subjects": 28,
+          "returned_subjects": 28,
+          "route_matches": 14,
+          "unsupported_answers": 0
+        },
+        "paraphrase": {
+          "cases": 8,
+          "correct_abstentions": 0,
+          "domain_coverage_matches": 1,
+          "exact_abstention_reason": 0,
+          "expected_abstentions": 0,
+          "expected_subjects": 9,
+          "quality_passes": 1,
+          "relevant_subjects": 2,
+          "returned_subjects": 2,
+          "route_matches": 1,
+          "unsupported_answers": 0
+        },
+        "single_domain": {
+          "cases": 43,
+          "correct_abstentions": 0,
+          "domain_coverage_matches": 43,
+          "exact_abstention_reason": 0,
+          "expected_abstentions": 0,
+          "expected_subjects": 43,
+          "quality_passes": 43,
+          "relevant_subjects": 43,
+          "returned_subjects": 43,
+          "route_matches": 43,
+          "unsupported_answers": 0
+        }
+      },
+      "cases": 72,
+      "consistent_across_repeats": true,
+      "counts": {
+        "cases": 72,
+        "correct_abstentions": 7,
+        "domain_coverage_matches": 60,
+        "exact_abstention_reason": 7,
+        "expected_abstentions": 7,
+        "expected_subjects": 80,
+        "quality_passes": 65,
+        "relevant_subjects": 73,
+        "returned_subjects": 73,
+        "route_matches": 65,
+        "unsupported_answers": 0
+      },
+      "latency_ms": {
+        "p50": 3.2341,
+        "p95": 8.8242
+      },
+      "peak_rss_bytes": 16384000,
+      "repeats": 3,
+      "response_quality": 0.9027777777777778,
+      "routing_accuracy": 0.9027777777777778,
+      "strategy": "specialists",
+      "subject_precision": 1.0,
+      "subject_recall": 0.9125
+    }
+  ],
+  "host": {
+    "architecture": "x86_64",
+    "os": "Linux",
+    "python": "3.12.14"
+  },
+  "synthetic": true,
+  "source_sha": "014f5ecc5a28e8813a710977795c6d5af7bb3bc4",
+  "base_sha": "e94dbe96f579546adbad915eecdd9c390d131355"
+}

@@ -58,6 +58,8 @@ Use the [local workstation distribution](docs/local-workstation.md) for private 
 
 For virtual cue timing, visual composition, and recovery practice, see the [VJ performance rehearsal guide](docs/vj-performance-rehearsal.md).
 
+See the [local expert router](docs/local-expert-router.md) for specialist routing, evidence requirements and the single-agent comparison.
+
 ## Synthetic pilot
 
 ```sh
