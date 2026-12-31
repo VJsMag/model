@@ -76,6 +76,8 @@ rights policy before sharing a report. A locator copied into an unreviewed
 plan does not establish authority. Keep private equipment inventories,
 network details and measurements outside Git.
 
+For transfer functions, image sampling and display evidence, see [color science and image quality](color-science.md).
+
 ## Calculators
 
 All calculations use exact rational numbers. The JSON reports represent
