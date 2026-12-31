@@ -11,8 +11,9 @@ from vjsmag.benchmark_metrics import Task
 from vjsmag.benchmark_runner import RetrievalBaseline
 from vjsmag.independent_cases import (
     Access, Domain, Judgment, Operation, Passage, Request, Risk, Route,
-    check_split, load_gold, load_inputs, read_private, write_private,
+    check_split, digest, load_gold, load_inputs, read_private, write_private,
 )
+from vjsmag.independent_eval import WORKFLOWS, _acceptance
 from vjsmag.independent_runner import Trial, calculate, execute
 from vjsmag.independent_score import judge, review_rows, score_route
 
@@ -148,6 +149,20 @@ class IndependentEvaluation(unittest.TestCase):
             destination.chmod(0o644)
             with self.assertRaises(ValueError):
                 read_private(destination)
+
+    def test_release_workflow_review_must_be_authorized_and_bound(self):
+        seal = {"product_sha": "a" * 40}
+        self.assertEqual(_acceptance(None, seal, frozenset()), dict.fromkeys(WORKFLOWS, "NOT EXECUTED"))
+        with tempfile.TemporaryDirectory() as path:
+            packet = Path(path) / "acceptance.json"
+            write_private(packet, {"seal_sha256": digest(seal), "reviewer": "expert-one", "workflows": [
+                {"workflow": "silent_asset", "status": "PASS", "evidence_sha256": "b" * 64}
+            ]})
+            state = _acceptance(packet, seal, frozenset({"expert-one"}))
+            self.assertEqual(state["silent_asset"], "PASS")
+            self.assertEqual(state["research_brief"], "NOT EXECUTED")
+            with self.assertRaisesRegex(ValueError, "unapproved_acceptance_review"):
+                _acceptance(packet, seal, frozenset())
 
     def test_runner_never_opens_gold_and_filters_output(self):
         denied = request(access=Access.PRIVATE, body=None)

@@ -27,6 +27,10 @@ SCHEMA = "independent-eval-v1"
 POLICY_FILES = ("authority.py", "policy.py", "retrieval_index.py", "retrieval_catalog.py", "benchmark_runtime.py")
 REASONS = {"unsupported_case_type", "no_approved_local_artifact", "local_model_session_failed",
            "local_model_runtime_unavailable", "route_failure"} | {"local_model_" + code.value for code in Code}
+WORKFLOWS = (
+    "research_brief", "disputed_credit", "versioned_ndi_guide", "silent_asset",
+    "publication_search", "preview_report", "revocation_rebuild_and_recovery",
+)
 
 
 def _revision() -> str:
@@ -185,6 +189,7 @@ def score(args: argparse.Namespace) -> None:
     cases = load_inputs(inputs)
     judgments = load_gold(gold, cases)
     reviewers: frozenset[str] = frozenset()
+    custodian = None
     independent = False
     if args.approval is not None:
         approval = strict_keys(read_private(args.approval), "seal_sha256 custodian reviewers independently_accepted")
@@ -203,11 +208,13 @@ def score(args: argparse.Namespace) -> None:
         approvals[run_sha] = item
     by_route = {}
     exact = {}
+    operators = set()
     for path in args.transcripts:
         machine, trials = _transcript(path, seal, set(judgments))
         route = Route(machine["route"])
         if route in by_route:
             raise ValueError("duplicate_route_run")
+        operators.add(machine["operator"])
         run_digest = digest(machine)
         checks = review_rows(approvals.pop(run_digest, None), run_digest=run_digest, seal_digest=digest(seal),
                              author=seal["author"], operator=machine["operator"], approved_reviewers=reviewers,
@@ -216,6 +223,9 @@ def score(args: argparse.Namespace) -> None:
         by_route[route] = {**measurements, "repeats": machine["repeats"], "model": machine["model"], "host": machine["host"]}
     if approvals:
         raise ValueError("review_requires_matching_transcript")
+    if custodian in operators:
+        raise ValueError("custodian_must_be_independent_of_operator")
+    acceptance = _acceptance(args.acceptance, seal, reviewers - operators)
     for route in Route:
         if route not in by_route:
             by_route[route] = {"status": "NOT EXECUTED", "decision": "NO-GO", "blockers": ["missing_route_run"]}
@@ -225,6 +235,8 @@ def score(args: argparse.Namespace) -> None:
     reasons = ["independent_signoff_missing"] if not independent else []
     if regressions is None or regressions > 0:
         reasons.append("exact_query_regression_gate")
+    if any(status != "PASS" for status in acceptance.values()):
+        reasons.append("end_to_end_acceptance_pending_or_failed")
     for route, report in by_route.items():
         blockers = report["blockers"]
         if blockers:
@@ -232,8 +244,31 @@ def score(args: argparse.Namespace) -> None:
     aggregate = {"schema": SCHEMA, "product_sha": seal["product_sha"], "policy_sha256": seal["policy_sha256"],
                  "case_count": len(cases), "domain_counts": dict(Counter(case.domain for case in cases)),
                  "independent_signoff": independent, "exact_query_regressions": regressions,
-                 "routes": by_route, "decision": "NO-GO" if reasons else "PASS PILOT GATES", "blockers": reasons}
+                 "routes": by_route, "end_to_end_acceptance": acceptance,
+                 "decision": "NO-GO" if reasons else "PASS PILOT GATES", "blockers": reasons}
     print(json.dumps(aggregate, indent=2, sort_keys=True, allow_nan=False))
+
+
+def _acceptance(path: Path | None, seal: dict, reviewers: frozenset[str]) -> dict[str, str]:
+    result = dict.fromkeys(WORKFLOWS, "NOT EXECUTED")
+    if path is None:
+        return result
+    packet = strict_keys(read_private(path), "seal_sha256 reviewer workflows")
+    if packet["seal_sha256"] != digest(seal) or key(packet["reviewer"]) not in reviewers:
+        raise ValueError("unapproved_acceptance_review")
+    seen = set()
+    for raw in rows(packet["workflows"], len(WORKFLOWS)):
+        record = strict_keys(raw, "workflow status evidence_sha256")
+        name, status = record["workflow"], record["status"]
+        if name not in result or name in seen or status not in {"PASS", "FAIL", "NOT EXECUTED"}:
+            raise ValueError("invalid_acceptance_record")
+        if status != "NOT EXECUTED":
+            hex_id(record["evidence_sha256"], 64)
+        elif record["evidence_sha256"] is not None:
+            raise ValueError("unexecuted_acceptance_has_evidence")
+        seen.add(name)
+        result[name] = status
+    return result
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -262,6 +297,7 @@ def main(argv: list[str] | None = None) -> int:
             operation.add_argument("--transcripts", type=Path, nargs="+", required=True)
             operation.add_argument("--reviews", type=Path, nargs="*", default=[])
             operation.add_argument("--approval", type=Path)
+            operation.add_argument("--acceptance", type=Path)
             operation.add_argument("--hourly-usd", type=float)
     args = top.parse_args(argv)
     try:
