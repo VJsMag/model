@@ -1,0 +1,555 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vjsmag.example/contracts/tutorial.schema.json",
+  "title": "Versioned tutorial candidate",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "id",
+    "revision",
+    "title",
+    "category",
+    "audience",
+    "level",
+    "rig",
+    "signal_path",
+    "prerequisites",
+    "steps",
+    "branches",
+    "recovery",
+    "default_recovery",
+    "sources",
+    "written_on",
+    "review_window"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "integer",
+      "const": 1
+    },
+    "id": {
+      "$ref": "#/$defs/id"
+    },
+    "revision": {
+      "$ref": "#/$defs/id"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "category": {
+      "enum": [
+        "routing",
+        "capture",
+        "mapping",
+        "networking",
+        "sync",
+        "shaders",
+        "effects",
+        "generative_visuals",
+        "optimization",
+        "venue_changeover",
+        "playback"
+      ]
+    },
+    "audience": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "level": {
+      "enum": [
+        "introductory",
+        "intermediate",
+        "advanced"
+      ]
+    },
+    "rig": {
+      "$ref": "#/$defs/rig"
+    },
+    "signal_path": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/signalLeg"
+      },
+      "minItems": 1,
+      "maxItems": 32
+    },
+    "prerequisites": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/prerequisite"
+      },
+      "minItems": 1,
+      "maxItems": 32
+    },
+    "steps": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/step"
+      },
+      "minItems": 1,
+      "maxItems": 32
+    },
+    "branches": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/branch"
+      },
+      "minItems": 1,
+      "maxItems": 32
+    },
+    "recovery": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/recovery"
+      },
+      "minItems": 1,
+      "maxItems": 32
+    },
+    "default_recovery": {
+      "$ref": "#/$defs/id"
+    },
+    "sources": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/source"
+      },
+      "minItems": 1,
+      "maxItems": 32
+    },
+    "written_on": {
+      "$ref": "#/$defs/date"
+    },
+    "review_window": {
+      "type": "integer",
+      "enum": [
+        90,
+        180
+      ]
+    },
+    "previous": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/id"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "verified_on": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/date"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "verifier": {
+      "anyOf": [
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "id": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "^[a-z0-9]+(?:[-_][a-z0-9]+)*$"
+    },
+    "date": {
+      "type": "string",
+      "format": "date",
+      "pattern": "^[0-9]{4}-[0-9]{2}-[0-9]{2}$"
+    },
+    "sample": {
+      "oneOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "integer",
+          "minimum": -2147483648,
+          "maximum": 2147483648
+        },
+        {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        {
+          "type": "array",
+          "items": {
+            "type": "integer",
+            "minimum": 0,
+            "maximum": 2147483648
+          },
+          "minItems": 2,
+          "maxItems": 64
+        }
+      ]
+    },
+    "rig": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "software",
+        "hardware"
+      ],
+      "properties": {
+        "software": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/softwarePin"
+          },
+          "minItems": 1,
+          "maxItems": 16
+        },
+        "hardware": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/hardwarePin"
+          },
+          "minItems": 1,
+          "maxItems": 16
+        }
+      }
+    },
+    "softwarePin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "slot",
+        "release",
+        "environment"
+      ],
+      "properties": {
+        "slot": {
+          "$ref": "#/$defs/id"
+        },
+        "release": {
+          "$ref": "https://vjsmag.example/contracts/software-catalog.schema.json#/$defs/releaseKey"
+        },
+        "environment": {
+          "$ref": "https://vjsmag.example/contracts/software-catalog.schema.json#/$defs/environment"
+        }
+      }
+    },
+    "hardwarePin": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "slot",
+        "manufacturer",
+        "model",
+        "revision",
+        "firmware"
+      ],
+      "properties": {
+        "slot": {
+          "$ref": "#/$defs/id"
+        },
+        "manufacturer": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "model": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "firmware": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      }
+    },
+    "signalLeg": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "source",
+        "sink",
+        "protocol",
+        "essence"
+      ],
+      "properties": {
+        "source": {
+          "$ref": "#/$defs/id"
+        },
+        "sink": {
+          "$ref": "#/$defs/id"
+        },
+        "protocol": {
+          "enum": [
+            "hdmi",
+            "sdi",
+            "displayport",
+            "ndi",
+            "smpte_st_2110",
+            "aes67",
+            "dante",
+            "midi",
+            "osc",
+            "ltc",
+            "mtc",
+            "ptp",
+            "art_net",
+            "sacn",
+            "dmx512",
+            "genlock"
+          ]
+        },
+        "essence": {
+          "enum": [
+            "video",
+            "audio",
+            "control",
+            "synchronization",
+            "timecode",
+            "ancillary"
+          ]
+        }
+      }
+    },
+    "source": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "key",
+        "snapshot_sha256",
+        "locator"
+      ],
+      "properties": {
+        "key": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "namespace",
+            "identifier",
+            "revision"
+          ],
+          "properties": {
+            "namespace": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "identifier": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "revision": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            }
+          }
+        },
+        "snapshot_sha256": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 64,
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "locator": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "anchor",
+            "start",
+            "end"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "heading",
+                "page",
+                "time"
+              ]
+            },
+            "anchor": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            },
+            "start": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "end": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "page": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "observation",
+        "expected"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "observation": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "expected": {
+          "$ref": "#/$defs/sample"
+        },
+        "comparison": {
+          "enum": [
+            "equal",
+            "exact_rate",
+            "counter_advances"
+          ]
+        }
+      }
+    },
+    "prerequisite": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "description",
+        "check"
+      ],
+      "properties": {
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "check": {
+          "$ref": "#/$defs/check"
+        }
+      }
+    },
+    "step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "instruction",
+        "check",
+        "on_failure"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "instruction": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "check": {
+          "$ref": "#/$defs/check"
+        },
+        "on_failure": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    },
+    "branch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "symptom",
+        "check",
+        "on_match",
+        "on_mismatch"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "symptom": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "check": {
+          "$ref": "#/$defs/check"
+        },
+        "on_match": {
+          "$ref": "#/$defs/id"
+        },
+        "on_mismatch": {
+          "$ref": "#/$defs/id"
+        }
+      }
+    },
+    "recovery": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "action",
+        "procedure",
+        "check"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/id"
+        },
+        "action": {
+          "enum": [
+            "hold_and_escalate",
+            "restore_saved_rehearsal_copy",
+            "return_to_preapproved_rehearsal_backup"
+          ]
+        },
+        "procedure": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1024
+        },
+        "check": {
+          "$ref": "#/$defs/check"
+        }
+      }
+    }
+  }
+}
