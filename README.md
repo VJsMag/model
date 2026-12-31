@@ -18,6 +18,8 @@ The Python tests also support pytest when installed. Packaging requires the pinn
 
 See [architecture epic #1](https://github.com/VJsMag/model/issues/1) and [bootstrap #2](https://github.com/VJsMag/model/issues/2). No automatic publication, external inference, training, or production website changes. Synthetic tests only; real corpus admission, sandbox enforcement and runtime benchmarks are pending.
 
+See the [independent evaluation workflow](docs/independent-evaluation.md) and [pilot scorecard](docs/independent-scorecard.md).
+
 ## Synthetic pilot
 
 ```sh

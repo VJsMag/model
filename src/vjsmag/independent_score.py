@@ -207,6 +207,9 @@ def score_route(
             sum(latencies) / 3_600_000_000 * hourly_usd / counts["accepted"]
             if hourly_usd is not None and counts["accepted"] else None
         ),
-        "unstable_case_outputs": sum(len(variants) > 1 for variants in consistency.values()) if repeats > 1 else None,
+        "unstable_case_outputs": (
+            sum(len(variants) > 1 for variants in consistency.values())
+            if repeats > 1 and counts["executed"] and not counts["error"] and not counts["missing_required"] else None
+        ),
         "decision": "NO-GO" if reasons else "PASS AUTOMATED GATES", "blockers": reasons,
     }, exact
