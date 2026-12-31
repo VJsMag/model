@@ -6,15 +6,18 @@ import argparse
 from dataclasses import dataclass
 from hashlib import sha256
 import json
+from math import ceil
 import os
 from pathlib import Path
+from statistics import median
 import subprocess
+from time import perf_counter
 from typing import Any
 
 from .composition_types import Raster, write_ppm
 from .diagram_analysis import observe
 from .diagram_geometry import Geometry
-from .diagram_types import Kind, Rect
+from .diagram_types import Kind, Rect, Stroke
 from .workstation_files import private_dir
 
 WIDTH, HEIGHT = 660, 440
@@ -182,10 +185,45 @@ def evaluate(output: Path | None = None) -> dict:
             "real_vision_model": "NOT EXECUTED", "private_diagrams": "NOT EXECUTED", "fixtures": scores}
 
 
+def timings() -> dict:
+    class LabelsOnly(Geometry):
+        def strokes(self, ink: Any, boxes: tuple[Rect, ...]) -> tuple[Stroke, ...]:
+            return ()
+
+    native, labels_only = Geometry(), LabelsOnly()
+    rasters = tuple(draw(case, native) for case in fixtures())
+    runtimes = (("boxed_ocr_only", labels_only), ("boxed_ocr_with_graph", native))
+    for _, runtime in runtimes:
+        observe(rasters[0], geometry=runtime)
+    elapsed: dict[str, list[float]] = {name: [] for name, _ in runtimes}
+    rounds = 4
+    for repeat in range(rounds):
+        order = runtimes if repeat % 2 == 0 else runtimes[::-1]
+        for raster in rasters:
+            for name, runtime in order:
+                start = perf_counter()
+                observe(raster, geometry=runtime)
+                elapsed[name].append((perf_counter() - start) * 1000)
+
+    def summary(values: list[float]) -> dict[str, float]:
+        return {"p50": round(median(values), 2), "p95": round(sorted(values)[ceil(.95 * len(values)) - 1], 2)}
+
+    baseline, full = elapsed["boxed_ocr_only"], elapsed["boxed_ocr_with_graph"]
+    delta = [right - left for left, right in zip(baseline, full, strict=True)]
+    return {"unit": "ms", "cases": len(rasters), "rounds": rounds, "synthetic": True,
+            "variants": {name: summary(values) for name, values in elapsed.items()}, "paired_increment": summary(delta)}
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--fixtures", type=Path, help="Existing owner-only directory outside Git for generated PPMs")
+    parser.add_argument("--timings", action="store_true", help="Print a separate exploratory native latency comparison")
     args = parser.parse_args()
+    if args.timings:
+        if args.fixtures is not None:
+            parser.error("--timings cannot be combined with --fixtures")
+        print(json.dumps(timings(), indent=2, sort_keys=True))
+        return 0
     result = evaluate(args.fixtures)
     print(json.dumps(result, indent=2, sort_keys=True))
     return 0 if result["passed"] == result["total"] else 4
