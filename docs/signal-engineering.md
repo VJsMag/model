@@ -135,3 +135,5 @@ The [TouchDesigner NDI In TOP source](https://docs.derivative.ca/NDI_In_TOP)
 returned HTTP 403 from the workspace. Its exact build and receiver
 compatibility were not verified. Live equipment, vendor latency and venue
 performance remain unmeasured.
+
+For capture-to-delivery planning and media playback estimates, see [filmmaking and audiovisual post-production](filmmaking-post.md).
