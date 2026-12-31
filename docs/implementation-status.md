@@ -21,5 +21,6 @@ This is a synthetic-only draft, not an accepted model release. No issues are aut
 | 29 | manual allowlist snapshot diff | review queue and measured alert quality |
 | 30 | hosted path denied | documented isolated public-only design and cost/replay simulations |
 | 33 | checksum preservation primitives | matched authorized archive manifests and corroborated identity |
+| 44 | [Synthetic interaction loop, taxonomy and rehearsal tests](interactive-av.md) | independent acceptance and rehearsal with an authorized installation |
  
 No external requests are made by the demo. Drive interface is injected in tests; the optional read-only HTTPS metadata adapter requires an operator-provided OAuth token and root. No live Drive request was executed; no credentials or real folder IDs. Review the threat model before live data. The optional local model transport uses literal loopback, refuses redirects, caps response size, rejects unknown citation IDs, and marks generated text unverified; it cannot guarantee server isolation or artifact identity. Do not send sensitive inputs. No runtime was launched in the tests.
