@@ -1,0 +1,82 @@
+{
+    "conditions": [
+        {
+            "citation_precision": 0.384615,
+            "condition": "metadata",
+            "cross_modal_coverage": 0.525,
+            "locator_accuracy": 1.0,
+            "ndcg_at_5": 0.418656,
+            "negative_abstentions": 10,
+            "negative_queries": 10,
+            "p50_ms": 166.312,
+            "p95_ms": 349.875,
+            "positive_queries": 90,
+            "queries": 100,
+            "recall_at_5": 0.456667
+        },
+        {
+            "citation_precision": 0.5323,
+            "condition": "image_text",
+            "cross_modal_coverage": 0.95,
+            "locator_accuracy": 1.0,
+            "ndcg_at_5": 0.749151,
+            "negative_abstentions": 10,
+            "negative_queries": 10,
+            "p50_ms": 305.771,
+            "p95_ms": 540.831,
+            "positive_queries": 90,
+            "queries": 100,
+            "recall_at_5": 0.806667
+        },
+        {
+            "citation_precision": 0.462046,
+            "condition": "audio",
+            "cross_modal_coverage": 0.525,
+            "locator_accuracy": 1.0,
+            "ndcg_at_5": 0.477006,
+            "negative_abstentions": 10,
+            "negative_queries": 10,
+            "p50_ms": 291.004,
+            "p95_ms": 594.464,
+            "positive_queries": 90,
+            "queries": 100,
+            "recall_at_5": 0.49
+        },
+        {
+            "citation_precision": 0.555556,
+            "condition": "fused",
+            "cross_modal_coverage": 0.95,
+            "locator_accuracy": 1.0,
+            "ndcg_at_5": 0.777186,
+            "negative_abstentions": 10,
+            "negative_queries": 10,
+            "p50_ms": 172.249,
+            "p95_ms": 453.817,
+            "positive_queries": 90,
+            "queries": 100,
+            "recall_at_5": 0.8
+        },
+        {
+            "citation_precision": 0.560724,
+            "condition": "balanced_rerank",
+            "cross_modal_coverage": 0.975,
+            "locator_accuracy": 1.0,
+            "ndcg_at_5": 0.78076,
+            "negative_abstentions": 10,
+            "negative_queries": 10,
+            "p50_ms": 145.045,
+            "p95_ms": 308.765,
+            "positive_queries": 90,
+            "queries": 100,
+            "recall_at_5": 0.804444
+        }
+    ],
+    "embedding_values": "hand-authored alignment fixtures",
+    "independent_held_out": "NOT EXECUTED",
+    "metadata_bytes": 53248,
+    "model_inference": "NOT EXECUTED",
+    "records": 70,
+    "schema": 1,
+    "synthetic": true,
+    "with_embeddings_bytes": 69632
+}

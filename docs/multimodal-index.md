@@ -42,7 +42,7 @@ Tags can capture exact product identifiers, multilingual aliases or technical te
 
 ## Build and query the partition
 
-Grant `index` and `view` for platform `multimodal-index` and the workstation's exact purpose, territory and article. A caption also requires `quote` for the text. Composite components must meet the same rights requirements as their children. Existing grants scoped to the ordinary workstation search do not carry over automatically. Scope and operator select a separate SQLite file. The journal supplies current descriptions and citations during review.
+Grant `index` and `view` for platform `multimodal-index` and the workstation's exact purpose, territory and article. A caption also requires `quote` for the text. Each constituent component must also permit that scope. Use grants explicitly scoped to the multimodal index. Scope and operator select a separate SQLite file. The journal supplies current descriptions and citations during review.
 
 ```sh
 "$workstation" --root "$state" multimodal-admit --approval "$private/observation.json"
@@ -66,7 +66,7 @@ Use this query format to request an editorial mix. An empty modality list search
 }
 ```
 
-Each search revalidates the partition against the live journal before scoring. Withdrawn or superseded source revisions, removed reviewer authority, changed approvals, expired grants and stale vectors trigger an atomic rewrite of the active file. A trusted reviewer may withdraw an observation separately with `multimodal-withdraw --withdrawal "$private/withdrawal.json"`. The request contains the exact observation `key` and a `reason`. A fresh authorization check immediately before writing the report withholds it if the rights or revisions changed during ranking. Run `multimodal-purge` to refresh a partition without a search. Inactive partition files retain their old bytes until opened or purged under their own scope. Rebuilds can reintroduce a reference only if its current rights allow it. Prior report copies, provisioned vectors, backups and filesystem snapshots remain subject to the operator's withdrawal procedure. Database replacement is not secure erasure on a copy-on-write filesystem.
+Each search revalidates the partition against the live journal before scoring. Withdrawn or superseded source revisions, removed reviewer authority, changed approvals, expired grants and stale vectors trigger an atomic rewrite of the active file. A trusted reviewer may withdraw an observation separately with `multimodal-withdraw --withdrawal "$private/withdrawal.json"`. The request contains the exact observation `key` and a `reason`. A fresh authorization check immediately before writing the report withholds it if the rights or revisions changed during ranking. Run `multimodal-purge` to refresh a partition without a search. Inactive partition files retain their old bytes until opened or purged under their own scope. Rebuilds can reintroduce a reference only if its current rights allow it. Prior report copies, provisioned vectors, backups and filesystem snapshots remain subject to the operator's withdrawal procedure. Use your storage-level erasure procedure for copy-on-write filesystems.
 
 ## Optional local vector and reranking adapters
 
