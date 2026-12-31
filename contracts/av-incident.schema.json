@@ -1,0 +1,406 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vjsmag.example/contracts/av-incident.schema.json",
+  "title": "Local audiovisual incident observations",
+  "description": "Recorded input for one incident. Shape validation grants no permission, attestation or equipment access.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "incident",
+    "now_ms",
+    "observations",
+    "attempt"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "incident": {
+      "$ref": "#/$defs/incident"
+    },
+    "now_ms": {
+      "$ref": "#/$defs/milliseconds"
+    },
+    "observations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/observation"
+      },
+      "minItems": 0,
+      "maxItems": 256
+    },
+    "attempt": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/attempt"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    }
+  },
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 96,
+      "pattern": "^[a-z0-9]+(?:[-_][a-z0-9]+)*$"
+    },
+    "milliseconds": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 86400000
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "minLength": 64,
+      "maxLength": 64
+    },
+    "incident": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "baseline_digest",
+        "symptom",
+        "patch",
+        "phase",
+        "opened_ms",
+        "deadline_ms",
+        "hazards"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "baseline_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "symptom": {
+          "enum": [
+            "missing_ndi",
+            "wrong_refresh",
+            "intermittent_hdmi",
+            "network_loss",
+            "wrong_server_route",
+            "failed_redundancy"
+          ]
+        },
+        "patch": {
+          "$ref": "#/$defs/identifier"
+        },
+        "phase": {
+          "enum": [
+            "load_in",
+            "signal_check",
+            "rehearsal",
+            "show",
+            "changeover",
+            "handoff"
+          ]
+        },
+        "opened_ms": {
+          "$ref": "#/$defs/milliseconds"
+        },
+        "deadline_ms": {
+          "$ref": "#/$defs/milliseconds"
+        },
+        "hazards": {
+          "type": "array",
+          "items": {
+            "enum": [
+              "mains_distress",
+              "structural_movement",
+              "rigging_movement",
+              "laser_boundary"
+            ]
+          },
+          "minItems": 0,
+          "maxItems": 4,
+          "uniqueItems": true
+        }
+      }
+    },
+    "window": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "start_ms",
+        "end_ms"
+      ],
+      "properties": {
+        "start_ms": {
+          "$ref": "#/$defs/milliseconds"
+        },
+        "end_ms": {
+          "$ref": "#/$defs/milliseconds"
+        }
+      }
+    },
+    "observation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "patch",
+        "probe",
+        "value",
+        "at_ms",
+        "reference",
+        "window",
+        "monitor",
+        "origin"
+      ],
+      "properties": {
+        "patch": {
+          "$ref": "#/$defs/identifier"
+        },
+        "probe": {
+          "enum": [
+            "source_preview",
+            "sender_publishing",
+            "receiver_discovery",
+            "output_refresh_hz",
+            "sink_refresh_hz",
+            "sink_lock",
+            "hdmi_errors",
+            "utilization_permille",
+            "queue_drops",
+            "receiver_loss",
+            "routed_bus",
+            "output_healthy",
+            "standby_monitor",
+            "failover_check"
+          ]
+        },
+        "value": {},
+        "at_ms": {
+          "$ref": "#/$defs/milliseconds"
+        },
+        "reference": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "window": {},
+        "monitor": {},
+        "origin": {
+          "enum": [
+            "synthetic",
+            "operator"
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "probe": {
+                "enum": [
+                  "output_refresh_hz",
+                  "sink_refresh_hz"
+                ]
+              }
+            },
+            "required": [
+              "probe"
+            ]
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "string",
+                "pattern": "^[1-9][0-9]*(?:/[1-9][0-9]*)?$",
+                "maxLength": 24
+              },
+              "window": {
+                "type": "null"
+              },
+              "monitor": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "probe": {
+                "enum": [
+                  "hdmi_errors",
+                  "queue_drops",
+                  "receiver_loss"
+                ]
+              }
+            },
+            "required": [
+              "probe"
+            ]
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000000000000
+              },
+              "window": {
+                "$ref": "#/$defs/window"
+              },
+              "monitor": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "probe": {
+                "enum": [
+                  "utilization_permille"
+                ]
+              }
+            },
+            "required": [
+              "probe"
+            ]
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "integer",
+                "minimum": 0,
+                "maximum": 1000
+              },
+              "window": {
+                "$ref": "#/$defs/window"
+              },
+              "monitor": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "probe": {
+                "enum": [
+                  "routed_bus"
+                ]
+              }
+            },
+            "required": [
+              "probe"
+            ]
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "$ref": "#/$defs/identifier"
+              },
+              "window": {
+                "type": "null"
+              },
+              "monitor": {
+                "type": "null"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "probe": {
+                "enum": [
+                  "standby_monitor"
+                ]
+              }
+            },
+            "required": [
+              "probe"
+            ]
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "boolean"
+              },
+              "window": {
+                "type": "null"
+              },
+              "monitor": {
+                "$ref": "#/$defs/identifier"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "probe": {
+                "enum": [
+                  "source_preview",
+                  "sender_publishing",
+                  "receiver_discovery",
+                  "sink_lock",
+                  "output_healthy",
+                  "failover_check"
+                ]
+              }
+            },
+            "required": [
+              "probe"
+            ]
+          },
+          "then": {
+            "properties": {
+              "value": {
+                "type": "boolean"
+              },
+              "window": {
+                "type": "null"
+              },
+              "monitor": {
+                "type": "null"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "attempt": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "action",
+        "applied_at_ms",
+        "stability_ms",
+        "test_context"
+      ],
+      "properties": {
+        "action": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 384
+        },
+        "applied_at_ms": {
+          "$ref": "#/$defs/milliseconds"
+        },
+        "stability_ms": {
+          "type": "integer",
+          "minimum": 5000,
+          "maximum": 3600000
+        },
+        "test_context": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 384
+        }
+      }
+    }
+  }
+}

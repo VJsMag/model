@@ -1,0 +1,635 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vjsmag.example/contracts/av-operations.schema.json",
+  "title": "Versioned audiovisual operations plan",
+  "description": "Local planning snapshot with exact declared-rig bindings. Needs Python revision, route, schedule and scope checks.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "synthetic",
+    "baseline_digest",
+    "bindings",
+    "plan",
+    "power_handoff"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "synthetic": {
+      "type": "boolean"
+    },
+    "baseline_digest": {
+      "$ref": "#/$defs/digest"
+    },
+    "bindings": {
+      "type": "object",
+      "propertyNames": {
+        "$ref": "#/$defs/identifier"
+      },
+      "additionalProperties": {
+        "type": "array",
+        "items": {
+          "$ref": "#/$defs/digest"
+        },
+        "minItems": 1,
+        "maxItems": 128
+      },
+      "minProperties": 1,
+      "maxProperties": 128
+    },
+    "plan": {
+      "$ref": "#/$defs/plan"
+    },
+    "power_handoff": {
+      "$ref": "#/$defs/power_handoff"
+    }
+  },
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 96,
+      "pattern": "^[a-z0-9]+(?:[-_][a-z0-9]+)*$"
+    },
+    "milliseconds": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 86400000
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$",
+      "minLength": 64,
+      "maxLength": 64
+    },
+    "role": {
+      "enum": [
+        "video_operator",
+        "audio_operator",
+        "network_owner",
+        "show_caller",
+        "accessibility_lead",
+        "venue_duty_manager"
+      ]
+    },
+    "phase": {
+      "enum": [
+        "load_in",
+        "signal_check",
+        "rehearsal",
+        "show",
+        "changeover",
+        "handoff"
+      ]
+    },
+    "specialist": {
+      "enum": [
+        "licensed_electrical_professional",
+        "qualified_structural_engineer",
+        "qualified_rigging_professional",
+        "qualified_laser_safety_professional"
+      ]
+    },
+    "revision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "namespace",
+        "identifier",
+        "revision"
+      ],
+      "properties": {
+        "namespace": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "identifier": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      }
+    },
+    "rider": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "venue_requirements",
+        "accessibility_requirements",
+        "changeover_ms"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "venue_requirements": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 384
+          },
+          "minItems": 1,
+          "maxItems": 32
+        },
+        "accessibility_requirements": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 384
+          },
+          "minItems": 1,
+          "maxItems": 32
+        },
+        "changeover_ms": {
+          "$ref": "#/$defs/milliseconds"
+        }
+      }
+    },
+    "build": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "device",
+        "component",
+        "version"
+      ],
+      "properties": {
+        "device": {
+          "$ref": "#/$defs/identifier"
+        },
+        "component": {
+          "$ref": "#/$defs/identifier"
+        },
+        "version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        }
+      }
+    },
+    "patch": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "hops",
+        "expected_bus",
+        "failure_domains"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "hops": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/identifier"
+          },
+          "minItems": 1,
+          "maxItems": 128,
+          "uniqueItems": true
+        },
+        "expected_bus": {
+          "$ref": "#/$defs/identifier"
+        },
+        "failure_domains": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/identifier"
+          },
+          "minItems": 0,
+          "maxItems": 128,
+          "uniqueItems": true
+        }
+      }
+    },
+    "io": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "label",
+        "patch",
+        "source_port",
+        "sink_port",
+        "owner",
+        "available_from_ms",
+        "release_by_ms",
+        "accessibility"
+      ],
+      "properties": {
+        "label": {
+          "$ref": "#/$defs/identifier"
+        },
+        "patch": {
+          "$ref": "#/$defs/identifier"
+        },
+        "source_port": {
+          "$ref": "#/$defs/identifier"
+        },
+        "sink_port": {
+          "$ref": "#/$defs/identifier"
+        },
+        "owner": {
+          "$ref": "#/$defs/role"
+        },
+        "available_from_ms": {
+          "$ref": "#/$defs/milliseconds"
+        },
+        "release_by_ms": {
+          "$ref": "#/$defs/milliseconds"
+        },
+        "accessibility": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/identifier"
+          },
+          "minItems": 0,
+          "maxItems": 128,
+          "uniqueItems": true
+        }
+      }
+    },
+    "cue": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "at_ms",
+        "phase",
+        "owner",
+        "io",
+        "call",
+        "checkpoint",
+        "hold_if"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "at_ms": {
+          "$ref": "#/$defs/milliseconds"
+        },
+        "phase": {
+          "enum": [
+            "rehearsal",
+            "show",
+            "changeover"
+          ]
+        },
+        "owner": {
+          "$ref": "#/$defs/role"
+        },
+        "io": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/identifier"
+          },
+          "minItems": 1,
+          "maxItems": 128,
+          "uniqueItems": true
+        },
+        "call": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 384
+        },
+        "checkpoint": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 384
+        },
+        "hold_if": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 384
+        }
+      }
+    },
+    "task": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "phase",
+        "owner",
+        "action",
+        "checkpoint",
+        "stop_if",
+        "dependencies",
+        "specialist"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "phase": {
+          "$ref": "#/$defs/phase"
+        },
+        "owner": {
+          "$ref": "#/$defs/role"
+        },
+        "action": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 384
+        },
+        "checkpoint": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 384
+        },
+        "stop_if": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 384
+        },
+        "dependencies": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/identifier"
+          },
+          "minItems": 0,
+          "maxItems": 128,
+          "uniqueItems": true
+        },
+        "specialist": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/specialist"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    },
+    "monitor": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "patch",
+        "owner",
+        "where",
+        "checkpoint"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "patch": {
+          "$ref": "#/$defs/identifier"
+        },
+        "owner": {
+          "$ref": "#/$defs/role"
+        },
+        "where": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "checkpoint": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 384
+        }
+      }
+    },
+    "redundancy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "primary",
+        "standby",
+        "required_monitors",
+        "max_age_ms"
+      ],
+      "properties": {
+        "primary": {
+          "$ref": "#/$defs/identifier"
+        },
+        "standby": {
+          "$ref": "#/$defs/identifier"
+        },
+        "required_monitors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/identifier"
+          },
+          "minItems": 1,
+          "maxItems": 128,
+          "uniqueItems": true
+        },
+        "max_age_ms": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 300000
+        }
+      }
+    },
+    "power_entry": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "device",
+        "nameplate_watts",
+        "reference"
+      ],
+      "properties": {
+        "device": {
+          "$ref": "#/$defs/identifier"
+        },
+        "nameplate_watts": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "reference": {
+          "anyOf": [
+            {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "nameplate_watts": {
+                "type": "integer"
+              }
+            },
+            "required": [
+              "nameplate_watts"
+            ]
+          },
+          "then": {
+            "properties": {
+              "reference": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 256
+              }
+            }
+          }
+        }
+      ]
+    },
+    "power_handoff": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "known_nameplate_watts",
+        "complete_inventory_watts",
+        "unknown_devices",
+        "referral"
+      ],
+      "properties": {
+        "known_nameplate_watts": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 128000000
+        },
+        "complete_inventory_watts": {
+          "anyOf": [
+            {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 128000000
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "unknown_devices": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/identifier"
+          },
+          "minItems": 0,
+          "maxItems": 256,
+          "uniqueItems": true
+        },
+        "referral": {
+          "const": "licensed_electrical_professional"
+        }
+      }
+    },
+    "plan": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "revision",
+        "rider",
+        "builds",
+        "patches",
+        "io",
+        "cues",
+        "tasks",
+        "monitors",
+        "redundancy",
+        "power"
+      ],
+      "properties": {
+        "revision": {
+          "$ref": "#/$defs/revision"
+        },
+        "rider": {
+          "$ref": "#/$defs/rider"
+        },
+        "builds": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/build"
+          },
+          "minItems": 1,
+          "maxItems": 128
+        },
+        "patches": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/patch"
+          },
+          "minItems": 1,
+          "maxItems": 128
+        },
+        "io": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/io"
+          },
+          "minItems": 1,
+          "maxItems": 128
+        },
+        "cues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/cue"
+          },
+          "minItems": 1,
+          "maxItems": 128
+        },
+        "tasks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/task"
+          },
+          "minItems": 1,
+          "maxItems": 128
+        },
+        "monitors": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/monitor"
+          },
+          "minItems": 0,
+          "maxItems": 128
+        },
+        "redundancy": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/redundancy"
+          },
+          "minItems": 0,
+          "maxItems": 128
+        },
+        "power": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/power_entry"
+          },
+          "minItems": 0,
+          "maxItems": 128
+        }
+      }
+    }
+  }
+}
