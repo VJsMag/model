@@ -89,7 +89,10 @@ def knowledge(
 
 
 def _fingerprint(records: tuple[WorkstationEvidence, ...]) -> str:
-    return sha256(encode([INDEX_VERSION, [asdict(item) for item in records]])).hexdigest()
+    # New review metadata is not indexed. Preserve v1 cache identities.
+    indexed = [{key: value for key, value in asdict(item).items() if key not in {"limitations", "claim_kind", "source_version"}}
+               for item in records]
+    return sha256(encode([INDEX_VERSION, indexed])).hexdigest()
 
 
 def _open(path: Path) -> sqlite3.Connection:

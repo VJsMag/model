@@ -85,6 +85,9 @@ class WorkstationEvidence:
     statement: str
     passage: str
     citation: Citation
+    limitations: str | None = None
+    claim_kind: ClaimKind | None = None
+    source_version: str | None = None
 
 
 @dataclass(frozen=True)
@@ -227,8 +230,13 @@ class DecisionJournal:
         if assessment.status != "supported" or binding.evidence_id not in assessment.support:
             return None
         record = claim.data["record"]
-        return WorkstationEvidence(binding.id, binding.claim, record["product_version"], record["text"],
-                                   evidence.data["passage"], citation)
+        source = self._store.get("source", citation.source.id)
+        assert source is not None
+        return WorkstationEvidence(
+            binding.id, binding.claim, record["product_version"], record["text"], evidence.data["passage"],
+            citation, record.get("limitations"), ClaimKind(record["kind"]),
+            source.data["record"].get("product_version"),
+        )
 
     @contextmanager
     def workstation_evidence(
