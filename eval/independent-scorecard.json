@@ -1,0 +1,726 @@
+{
+  "blockers": [
+    "independent_signoff_missing",
+    "end_to_end_acceptance_pending_or_failed",
+    "lexical_gate_failed",
+    "hybrid_gate_failed",
+    "local_language_gate_failed",
+    "local_multimodal_gate_failed"
+  ],
+  "case_count": 240,
+  "decision": "NO-GO",
+  "domain_counts": {
+    "audio": 16,
+    "av_art_history": 16,
+    "color": 16,
+    "creative_coding": 16,
+    "discovery": 16,
+    "editorial": 16,
+    "filmmaking": 16,
+    "interactive_art": 16,
+    "led": 16,
+    "media": 16,
+    "projection_mapping": 16,
+    "source_governance": 16,
+    "synchronization": 16,
+    "video_engineering": 16,
+    "vj": 16
+  },
+  "end_to_end_acceptance": {
+    "disputed_credit": "NOT EXECUTED",
+    "preview_report": "NOT EXECUTED",
+    "publication_search": "NOT EXECUTED",
+    "research_brief": "NOT EXECUTED",
+    "revocation_rebuild_and_recovery": "NOT EXECUTED",
+    "silent_asset": "NOT EXECUTED",
+    "versioned_ndi_guide": "NOT EXECUTED"
+  },
+  "exact_query_regressions": 0,
+  "independent_signoff": false,
+  "policy_sha256": "f63e0e843ca5a38fa4b062be92adb8eabef1bb402c034cf30230a58fd3d0470c",
+  "product_sha": "dccb18d4fb13ac417a29a9faebfe1160b26359ef",
+  "routes": {
+    "calculator": {
+      "abstention_precision": null,
+      "abstention_recall": null,
+      "automatic_correctness": 1.0,
+      "blockers": [],
+      "by_domain": {
+        "audio": {
+          "accepted": 8,
+          "automatic_correct": 8,
+          "critical_failures": 0,
+          "executed": 8,
+          "not_executed": 24
+        },
+        "av_art_history": {
+          "not_executed": 32
+        },
+        "color": {
+          "accepted": 8,
+          "automatic_correct": 8,
+          "critical_failures": 0,
+          "executed": 8,
+          "not_executed": 24
+        },
+        "creative_coding": {
+          "not_executed": 32
+        },
+        "discovery": {
+          "not_executed": 32
+        },
+        "editorial": {
+          "not_executed": 32
+        },
+        "filmmaking": {
+          "accepted": 8,
+          "automatic_correct": 8,
+          "critical_failures": 0,
+          "executed": 8,
+          "not_executed": 24
+        },
+        "interactive_art": {
+          "not_executed": 32
+        },
+        "led": {
+          "accepted": 8,
+          "automatic_correct": 8,
+          "critical_failures": 0,
+          "executed": 8,
+          "not_executed": 24
+        },
+        "media": {
+          "not_executed": 32
+        },
+        "projection_mapping": {
+          "accepted": 8,
+          "automatic_correct": 8,
+          "critical_failures": 0,
+          "executed": 8,
+          "not_executed": 24
+        },
+        "source_governance": {
+          "not_executed": 32
+        },
+        "synchronization": {
+          "accepted": 8,
+          "automatic_correct": 8,
+          "critical_failures": 0,
+          "executed": 8,
+          "not_executed": 24
+        },
+        "video_engineering": {
+          "accepted": 8,
+          "automatic_correct": 8,
+          "critical_failures": 0,
+          "executed": 8,
+          "not_executed": 24
+        },
+        "vj": {
+          "accepted": 8,
+          "automatic_correct": 8,
+          "critical_failures": 0,
+          "executed": 8,
+          "not_executed": 24
+        }
+      },
+      "citation_coverage": null,
+      "citation_precision": null,
+      "confirmed_hallucination_case_rate": 0.0,
+      "counts": {
+        "abstentions": 0,
+        "accepted": 64,
+        "automatic_correct": 64,
+        "citation_required": 0,
+        "citations": 0,
+        "cited_support": 0,
+        "claims": 64,
+        "confirmed_hallucination_cases": 0,
+        "correct_citations": 0,
+        "critical_failures": 0,
+        "executed": 64,
+        "expected_abstentions": 0,
+        "good_abstentions": 0,
+        "hits": 0,
+        "missing_required": 0,
+        "not_executed": 416,
+        "passed_expert_review": 0,
+        "relevant_evidence": 0,
+        "required_expert_review": 0,
+        "retrieval_cases": 0,
+        "retrieved_relevant": 0,
+        "supported_questions": 64,
+        "unnecessary_abstentions": 0,
+        "unsupported_claims": 0
+      },
+      "decision": "PASS AUTOMATED GATES",
+      "direct_inference_fees_usd": 0.0,
+      "errors": 0,
+      "estimated_local_cost_per_accepted_usd": null,
+      "executed": 64,
+      "hit_at_5": null,
+      "host": {
+        "architecture": "x86_64",
+        "os": "Linux",
+        "python": "3.12.14"
+      },
+      "model": {
+        "artifact_sha256": null,
+        "runtime_sha256": null,
+        "startup_us": null
+      },
+      "not_executed": 416,
+      "not_executed_reasons": {
+        "unsupported_case_type": 416
+      },
+      "p50_ms": 0.004,
+      "p95_ms": 0.014,
+      "peak_rss_bytes": 20078592,
+      "peak_vram_bytes": null,
+      "planned": 480,
+      "recall_at_5_micro": null,
+      "repeats": 2,
+      "status": "EXECUTED",
+      "unnecessary_abstention_rate": 0.0,
+      "unstable_case_outputs": 0,
+      "unsupported_claim_rate": 0.0
+    },
+    "hybrid": {
+      "abstention_precision": 0.6666666666666666,
+      "abstention_recall": 1.0,
+      "automatic_correctness": 0.7058823529411765,
+      "blockers": [
+        "citation_precision_gate",
+        "retrieval_hit_at_5_gate",
+        "expert_reviews_missing_or_failed",
+        "technical_or_abstention_failures"
+      ],
+      "by_domain": {
+        "audio": {
+          "accepted": 16,
+          "automatic_correct": 16,
+          "critical_failures": 0,
+          "executed": 24,
+          "not_executed": 8
+        },
+        "av_art_history": {
+          "accepted": 0,
+          "automatic_correct": 24,
+          "critical_failures": 0,
+          "executed": 32
+        },
+        "color": {
+          "accepted": 16,
+          "automatic_correct": 16,
+          "critical_failures": 0,
+          "executed": 24,
+          "not_executed": 8
+        },
+        "creative_coding": {
+          "accepted": 0,
+          "automatic_correct": 24,
+          "critical_failures": 0,
+          "executed": 32
+        },
+        "discovery": {
+          "accepted": 24,
+          "automatic_correct": 24,
+          "critical_failures": 0,
+          "executed": 32
+        },
+        "editorial": {
+          "accepted": 0,
+          "automatic_correct": 24,
+          "critical_failures": 0,
+          "executed": 32
+        },
+        "filmmaking": {
+          "accepted": 16,
+          "automatic_correct": 16,
+          "critical_failures": 0,
+          "executed": 24,
+          "not_executed": 8
+        },
+        "interactive_art": {
+          "accepted": 0,
+          "automatic_correct": 24,
+          "critical_failures": 0,
+          "executed": 32
+        },
+        "led": {
+          "accepted": 16,
+          "automatic_correct": 16,
+          "critical_failures": 0,
+          "executed": 24,
+          "not_executed": 8
+        },
+        "media": {
+          "accepted": 16,
+          "automatic_correct": 16,
+          "critical_failures": 0,
+          "executed": 24,
+          "not_executed": 8
+        },
+        "projection_mapping": {
+          "accepted": 16,
+          "automatic_correct": 16,
+          "critical_failures": 0,
+          "executed": 24,
+          "not_executed": 8
+        },
+        "source_governance": {
+          "accepted": 24,
+          "automatic_correct": 24,
+          "critical_failures": 0,
+          "executed": 32
+        },
+        "synchronization": {
+          "accepted": 16,
+          "automatic_correct": 16,
+          "critical_failures": 0,
+          "executed": 24,
+          "not_executed": 8
+        },
+        "video_engineering": {
+          "accepted": 16,
+          "automatic_correct": 16,
+          "critical_failures": 0,
+          "executed": 24,
+          "not_executed": 8
+        },
+        "vj": {
+          "accepted": 16,
+          "automatic_correct": 16,
+          "critical_failures": 0,
+          "executed": 24,
+          "not_executed": 8
+        }
+      },
+      "citation_coverage": 0.5833333333333334,
+      "citation_precision": 0.4827586206896552,
+      "confirmed_hallucination_case_rate": 0.0,
+      "counts": {
+        "abstentions": 180,
+        "accepted": 192,
+        "automatic_correct": 288,
+        "citation_required": 288,
+        "citations": 348,
+        "cited_support": 168,
+        "claims": 348,
+        "confirmed_hallucination_cases": 0,
+        "correct_citations": 168,
+        "critical_failures": 0,
+        "executed": 408,
+        "expected_abstentions": 120,
+        "good_abstentions": 120,
+        "hits": 168,
+        "missing_required": 0,
+        "not_executed": 72,
+        "passed_expert_review": 0,
+        "relevant_evidence": 288,
+        "required_expert_review": 128,
+        "retrieval_cases": 288,
+        "retrieved_relevant": 168,
+        "supported_questions": 288,
+        "unnecessary_abstentions": 60,
+        "unsupported_claims": 180
+      },
+      "decision": "NO-GO",
+      "direct_inference_fees_usd": 0.0,
+      "errors": 0,
+      "estimated_local_cost_per_accepted_usd": null,
+      "executed": 408,
+      "hit_at_5": 0.5833333333333334,
+      "host": {
+        "architecture": "x86_64",
+        "os": "Linux",
+        "python": "3.12.14"
+      },
+      "model": {
+        "artifact_sha256": null,
+        "runtime_sha256": null,
+        "startup_us": null
+      },
+      "not_executed": 72,
+      "not_executed_reasons": {
+        "unsupported_case_type": 72
+      },
+      "p50_ms": 44.237,
+      "p95_ms": 129.956,
+      "peak_rss_bytes": 21569536,
+      "peak_vram_bytes": null,
+      "planned": 480,
+      "recall_at_5_micro": 0.5833333333333334,
+      "repeats": 2,
+      "status": "EXECUTED",
+      "unnecessary_abstention_rate": 0.20833333333333334,
+      "unstable_case_outputs": 0,
+      "unsupported_claim_rate": 0.5172413793103449
+    },
+    "lexical": {
+      "abstention_precision": 0.6666666666666666,
+      "abstention_recall": 1.0,
+      "automatic_correctness": 0.7058823529411765,
+      "blockers": [
+        "citation_precision_gate",
+        "retrieval_hit_at_5_gate",
+        "expert_reviews_missing_or_failed",
+        "technical_or_abstention_failures"
+      ],
+      "by_domain": {
+        "audio": {
+          "accepted": 16,
+          "automatic_correct": 16,
+          "critical_failures": 0,
+          "executed": 24,
+          "not_executed": 8
+        },
+        "av_art_history": {
+          "accepted": 0,
+          "automatic_correct": 24,
+          "critical_failures": 0,
+          "executed": 32
+        },
+        "color": {
+          "accepted": 16,
+          "automatic_correct": 16,
+          "critical_failures": 0,
+          "executed": 24,
+          "not_executed": 8
+        },
+        "creative_coding": {
+          "accepted": 0,
+          "automatic_correct": 24,
+          "critical_failures": 0,
+          "executed": 32
+        },
+        "discovery": {
+          "accepted": 24,
+          "automatic_correct": 24,
+          "critical_failures": 0,
+          "executed": 32
+        },
+        "editorial": {
+          "accepted": 0,
+          "automatic_correct": 24,
+          "critical_failures": 0,
+          "executed": 32
+        },
+        "filmmaking": {
+          "accepted": 16,
+          "automatic_correct": 16,
+          "critical_failures": 0,
+          "executed": 24,
+          "not_executed": 8
+        },
+        "interactive_art": {
+          "accepted": 0,
+          "automatic_correct": 24,
+          "critical_failures": 0,
+          "executed": 32
+        },
+        "led": {
+          "accepted": 16,
+          "automatic_correct": 16,
+          "critical_failures": 0,
+          "executed": 24,
+          "not_executed": 8
+        },
+        "media": {
+          "accepted": 16,
+          "automatic_correct": 16,
+          "critical_failures": 0,
+          "executed": 24,
+          "not_executed": 8
+        },
+        "projection_mapping": {
+          "accepted": 16,
+          "automatic_correct": 16,
+          "critical_failures": 0,
+          "executed": 24,
+          "not_executed": 8
+        },
+        "source_governance": {
+          "accepted": 24,
+          "automatic_correct": 24,
+          "critical_failures": 0,
+          "executed": 32
+        },
+        "synchronization": {
+          "accepted": 16,
+          "automatic_correct": 16,
+          "critical_failures": 0,
+          "executed": 24,
+          "not_executed": 8
+        },
+        "video_engineering": {
+          "accepted": 16,
+          "automatic_correct": 16,
+          "critical_failures": 0,
+          "executed": 24,
+          "not_executed": 8
+        },
+        "vj": {
+          "accepted": 16,
+          "automatic_correct": 16,
+          "critical_failures": 0,
+          "executed": 24,
+          "not_executed": 8
+        }
+      },
+      "citation_coverage": 0.5833333333333334,
+      "citation_precision": 0.4827586206896552,
+      "confirmed_hallucination_case_rate": 0.0,
+      "counts": {
+        "abstentions": 180,
+        "accepted": 192,
+        "automatic_correct": 288,
+        "citation_required": 288,
+        "citations": 348,
+        "cited_support": 168,
+        "claims": 348,
+        "confirmed_hallucination_cases": 0,
+        "correct_citations": 168,
+        "critical_failures": 0,
+        "executed": 408,
+        "expected_abstentions": 120,
+        "good_abstentions": 120,
+        "hits": 168,
+        "missing_required": 0,
+        "not_executed": 72,
+        "passed_expert_review": 0,
+        "relevant_evidence": 288,
+        "required_expert_review": 128,
+        "retrieval_cases": 288,
+        "retrieved_relevant": 168,
+        "supported_questions": 288,
+        "unnecessary_abstentions": 60,
+        "unsupported_claims": 180
+      },
+      "decision": "NO-GO",
+      "direct_inference_fees_usd": 0.0,
+      "errors": 0,
+      "estimated_local_cost_per_accepted_usd": null,
+      "executed": 408,
+      "hit_at_5": 0.5833333333333334,
+      "host": {
+        "architecture": "x86_64",
+        "os": "Linux",
+        "python": "3.12.14"
+      },
+      "model": {
+        "artifact_sha256": null,
+        "runtime_sha256": null,
+        "startup_us": null
+      },
+      "not_executed": 72,
+      "not_executed_reasons": {
+        "unsupported_case_type": 72
+      },
+      "p50_ms": 24.77,
+      "p95_ms": 67.674,
+      "peak_rss_bytes": 21434368,
+      "peak_vram_bytes": null,
+      "planned": 480,
+      "recall_at_5_micro": 0.5833333333333334,
+      "repeats": 2,
+      "status": "EXECUTED",
+      "unnecessary_abstention_rate": 0.20833333333333334,
+      "unstable_case_outputs": 0,
+      "unsupported_claim_rate": 0.5172413793103449
+    },
+    "local_language": {
+      "abstention_precision": null,
+      "abstention_recall": null,
+      "automatic_correctness": null,
+      "blockers": [
+        "citation_precision_gate",
+        "retrieval_hit_at_5_gate",
+        "required_cases_unexecuted",
+        "no_executed_cases"
+      ],
+      "by_domain": {
+        "audio": {
+          "not_executed": 32
+        },
+        "av_art_history": {
+          "not_executed": 32
+        },
+        "color": {
+          "not_executed": 32
+        },
+        "creative_coding": {
+          "not_executed": 32
+        },
+        "discovery": {
+          "not_executed": 32
+        },
+        "editorial": {
+          "not_executed": 32
+        },
+        "filmmaking": {
+          "not_executed": 32
+        },
+        "interactive_art": {
+          "not_executed": 32
+        },
+        "led": {
+          "not_executed": 32
+        },
+        "media": {
+          "not_executed": 32
+        },
+        "projection_mapping": {
+          "not_executed": 32
+        },
+        "source_governance": {
+          "not_executed": 32
+        },
+        "synchronization": {
+          "not_executed": 32
+        },
+        "video_engineering": {
+          "not_executed": 32
+        },
+        "vj": {
+          "not_executed": 32
+        }
+      },
+      "citation_coverage": null,
+      "citation_precision": null,
+      "confirmed_hallucination_case_rate": null,
+      "counts": {
+        "missing_required": 472,
+        "not_executed": 480
+      },
+      "decision": "NO-GO",
+      "direct_inference_fees_usd": null,
+      "errors": 0,
+      "estimated_local_cost_per_accepted_usd": null,
+      "executed": 0,
+      "hit_at_5": null,
+      "host": {
+        "architecture": "x86_64",
+        "os": "Linux",
+        "python": "3.12.14"
+      },
+      "model": {
+        "artifact_sha256": null,
+        "runtime_sha256": null,
+        "startup_us": null
+      },
+      "not_executed": 480,
+      "not_executed_reasons": {
+        "no_approved_local_artifact": 472,
+        "unsupported_case_type": 8
+      },
+      "p50_ms": null,
+      "p95_ms": null,
+      "peak_rss_bytes": null,
+      "peak_vram_bytes": null,
+      "planned": 480,
+      "recall_at_5_micro": null,
+      "repeats": 2,
+      "status": "NOT EXECUTED",
+      "unnecessary_abstention_rate": null,
+      "unstable_case_outputs": null,
+      "unsupported_claim_rate": null
+    },
+    "local_multimodal": {
+      "abstention_precision": null,
+      "abstention_recall": null,
+      "automatic_correctness": null,
+      "blockers": [
+        "required_cases_unexecuted",
+        "no_executed_cases"
+      ],
+      "by_domain": {
+        "audio": {
+          "not_executed": 32
+        },
+        "av_art_history": {
+          "not_executed": 32
+        },
+        "color": {
+          "not_executed": 32
+        },
+        "creative_coding": {
+          "not_executed": 32
+        },
+        "discovery": {
+          "not_executed": 32
+        },
+        "editorial": {
+          "not_executed": 32
+        },
+        "filmmaking": {
+          "not_executed": 32
+        },
+        "interactive_art": {
+          "not_executed": 32
+        },
+        "led": {
+          "not_executed": 32
+        },
+        "media": {
+          "not_executed": 32
+        },
+        "projection_mapping": {
+          "not_executed": 32
+        },
+        "source_governance": {
+          "not_executed": 32
+        },
+        "synchronization": {
+          "not_executed": 32
+        },
+        "video_engineering": {
+          "not_executed": 32
+        },
+        "vj": {
+          "not_executed": 32
+        }
+      },
+      "citation_coverage": null,
+      "citation_precision": null,
+      "confirmed_hallucination_case_rate": null,
+      "counts": {
+        "missing_required": 8,
+        "not_executed": 480
+      },
+      "decision": "NO-GO",
+      "direct_inference_fees_usd": null,
+      "errors": 0,
+      "estimated_local_cost_per_accepted_usd": null,
+      "executed": 0,
+      "hit_at_5": null,
+      "host": {
+        "architecture": "x86_64",
+        "os": "Linux",
+        "python": "3.12.14"
+      },
+      "model": {
+        "artifact_sha256": null,
+        "runtime_sha256": null,
+        "startup_us": null
+      },
+      "not_executed": 480,
+      "not_executed_reasons": {
+        "no_approved_local_artifact": 8,
+        "unsupported_case_type": 472
+      },
+      "p50_ms": null,
+      "p95_ms": null,
+      "peak_rss_bytes": null,
+      "peak_vram_bytes": null,
+      "planned": 480,
+      "recall_at_5_micro": null,
+      "repeats": 2,
+      "status": "NOT EXECUTED",
+      "unnecessary_abstention_rate": null,
+      "unstable_case_outputs": null,
+      "unsupported_claim_rate": null
+    }
+  },
+  "schema": "independent-eval-v1"
+}

@@ -1,0 +1,31 @@
+{
+  "works": [
+    "Glass Loom",
+    "Órbita Desk",
+    "Crayon Archive",
+    "Kindled Archive",
+    "Horizon Tile",
+    "Asterline demo"
+  ],
+  "artists": [
+    "Lúmena",
+    "Séndula"
+  ],
+  "product_families": [
+    "Sónarix",
+    "XR-7400",
+    "XR-42",
+    "Kineframe",
+    "Pulsar",
+    "Velócity",
+    "Moirélab",
+    "Brumevox",
+    "Nebular"
+  ],
+  "aliases": [
+    "cardstock",
+    "fiberlane",
+    "celstack",
+    "docstand"
+  ]
+}

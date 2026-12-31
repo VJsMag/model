@@ -21,7 +21,8 @@ from .benchmark_metrics import Backend, Budget, Code, Device, Event, Family, Lic
 from .evidence import Claim, Evidence
 from .policy import Grant
 from .retrieval_catalog import Catalog, CatalogEntry, SourceAuthority, SourceMetadata, link_id
-from .retrieval_index import Filters, RetrievalIndex, Scope
+from .retrieval_index import Filters, Mode, RetrievalIndex, Scope
+from .retrieval_ranking import LocalEmbedder
 
 
 class Failure(Exception):
@@ -110,7 +111,8 @@ class FixtureLineage:
 class RetrievalBaseline:
     """Build and query the real scoped FTS5 index using approved fixture text."""
 
-    def __init__(self, documents: tuple[Document, ...], directory: Path, deadline_ns: int) -> None:
+    def __init__(self, documents: tuple[Document, ...], directory: Path, deadline_ns: int,
+                 *, embedder: LocalEmbedder | None = None) -> None:
         self.documents = documents
         now = datetime(2026, 1, 1, tzinfo=timezone.utc)
         self.directory = tempfile.TemporaryDirectory(dir=directory)
@@ -151,7 +153,7 @@ class RetrievalBaseline:
             self.claims = tuple(claims)
             keys = frozenset(link_id(item.claim_digest, item.evidence_id) for item in entries)
             self.catalog = Catalog(tuple(entries), FixtureLineage(keys))
-            self.index = RetrievalIndex(Path(self.directory.name), Scope.from_context(self.context, "public"))
+            self.index = RetrievalIndex(Path(self.directory.name), Scope.from_context(self.context, "public"), embedder=embedder)
             self.index.rebuild(self.context, self.claims, self.catalog)
             if monotonic_ns() >= deadline_ns:
                 raise Failure(Code.TIMEOUT)
@@ -163,9 +165,9 @@ class RetrievalBaseline:
         if monotonic_ns() >= deadline_ns:
             raise Failure(Code.TIMEOUT)
 
-    def retrieve(self, case: Case) -> tuple[Document, ...]:
+    def retrieve(self, case: Case, *, mode: Mode = Mode.LEXICAL) -> tuple[Document, ...]:
         result = self.index.query(case.prompt, self.claims, self.context, self.catalog,
-                                  filters=Filters(version=case.version))
+                                  mode=mode, filters=Filters(version=case.version))
         return tuple(self._labels[item.evidence_id] for item in result.citations)
 
     def run(self, work: Work, deadline_ns: int) -> Observation:
