@@ -56,6 +56,8 @@ See the [release integration audit and offline demonstration](docs/release-integ
 
 Use the [local workstation distribution](docs/local-workstation.md) for private offline installation, evidence review and recovery.
 
+For virtual cue timing, visual composition, and recovery practice, see the [VJ performance rehearsal guide](docs/vj-performance-rehearsal.md).
+
 ## Synthetic pilot
 
 ```sh
