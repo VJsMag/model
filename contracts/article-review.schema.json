@@ -1,0 +1,464 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vjsmag.example/contracts/article-review.schema.json",
+  "title": "Private reviewable article draft",
+  "description": "Untrusted draft input only. Storage, human reviews and current rights checks are supplied by the local host.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "package"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "package": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "article",
+        "revision",
+        "workflow",
+        "title",
+        "locale",
+        "outline",
+        "passages",
+        "annotations",
+        "seo",
+        "disclosures",
+        "unresolved"
+      ],
+      "properties": {
+        "article": {
+          "$ref": "#/$defs/identifier"
+        },
+        "revision": {
+          "$ref": "#/$defs/identifier"
+        },
+        "workflow": {
+          "enum": [
+            "technical_guide",
+            "reported_profile",
+            "artist_interview",
+            "festival_review",
+            "audiovisual_criticism",
+            "product_analysis"
+          ]
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "locale": {
+          "$ref": "#/$defs/locale"
+        },
+        "outline": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/outline"
+          },
+          "minItems": 1,
+          "maxItems": 16
+        },
+        "passages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/passage"
+          },
+          "minItems": 1,
+          "maxItems": 32
+        },
+        "annotations": {
+          "type": "array",
+          "items": {
+            "$ref": "https://vjsmag.example/contracts/fact-check.schema.json#/$defs/annotation"
+          },
+          "minItems": 1,
+          "maxItems": 64
+        },
+        "seo": {
+          "$ref": "#/$defs/seo"
+        },
+        "disclosures": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 512
+          },
+          "minItems": 0,
+          "maxItems": 12
+        },
+        "unresolved": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/decision"
+          },
+          "minItems": 0,
+          "maxItems": 32
+        },
+        "previous": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/digest"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    }
+  },
+  "$defs": {
+    "identifier": {
+      "type": "string",
+      "pattern": "^[a-z0-9]+(?:[-_][a-z0-9]+)*$",
+      "maxLength": 96
+    },
+    "digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "minLength": 64,
+      "maxLength": 64
+    },
+    "locale": {
+      "type": "string",
+      "maxLength": 40,
+      "pattern": "^[A-Za-z]{2,8}(?:-[A-Za-z0-9]{1,8})*$"
+    },
+    "source_revision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "namespace",
+        "identifier",
+        "revision"
+      ],
+      "properties": {
+        "namespace": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "identifier": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "revision": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      }
+    },
+    "outline": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "section",
+        "heading",
+        "intent",
+        "passages"
+      ],
+      "properties": {
+        "section": {
+          "enum": [
+            "scope",
+            "procedure",
+            "verification",
+            "context",
+            "work",
+            "sourcing",
+            "testimony",
+            "attribution",
+            "edition",
+            "observations",
+            "assessment",
+            "reading",
+            "alternatives",
+            "test_setup",
+            "results",
+            "disclosures",
+            "other"
+          ]
+        },
+        "heading": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "intent": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 384
+        },
+        "passages": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/identifier"
+          },
+          "minItems": 1,
+          "maxItems": 32,
+          "uniqueItems": true
+        }
+      }
+    },
+    "passage": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "kind",
+        "candidate",
+        "annotations",
+        "claims"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "kind": {
+          "enum": [
+            "candidate_prose",
+            "quotation",
+            "caption"
+          ]
+        },
+        "candidate": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4096
+        },
+        "annotations": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/identifier"
+          },
+          "minItems": 1,
+          "maxItems": 24,
+          "uniqueItems": true
+        },
+        "claims": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "span",
+              "proposition"
+            ],
+            "properties": {
+              "span": {
+                "$ref": "https://vjsmag.example/contracts/fact-check.schema.json#/$defs/span"
+              },
+              "proposition": {
+                "$ref": "https://vjsmag.example/contracts/fact-check.schema.json#/$defs/proposition"
+              }
+            }
+          },
+          "minItems": 0,
+          "maxItems": 24
+        },
+        "translation": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/translation"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "image": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/image"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "if": {
+        "properties": {
+          "kind": {
+            "const": "caption"
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "image"
+        ],
+        "properties": {
+          "image": {
+            "$ref": "#/$defs/image"
+          }
+        }
+      },
+      "else": {
+        "properties": {
+          "image": {
+            "type": "null"
+          }
+        }
+      }
+    },
+    "term": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "original",
+        "rendering"
+      ],
+      "properties": {
+        "original": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "rendering": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "keep_original": {
+          "type": "boolean"
+        }
+      }
+    },
+    "translation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "original_locale",
+        "target_locale",
+        "translator",
+        "note",
+        "protected"
+      ],
+      "properties": {
+        "original_locale": {
+          "$ref": "#/$defs/locale"
+        },
+        "target_locale": {
+          "$ref": "#/$defs/locale"
+        },
+        "translator": {
+          "$ref": "#/$defs/identifier"
+        },
+        "note": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "protected": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/term"
+          },
+          "minItems": 0,
+          "maxItems": 32
+        }
+      }
+    },
+    "image": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "component",
+        "source",
+        "credit",
+        "alt_text",
+        "requirement"
+      ],
+      "properties": {
+        "component": {
+          "$ref": "#/$defs/source_revision"
+        },
+        "source": {
+          "$ref": "#/$defs/source_revision"
+        },
+        "credit": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "alt_text": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 384
+        },
+        "requirement": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        }
+      }
+    },
+    "seo": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "title",
+        "description",
+        "terms"
+      ],
+      "properties": {
+        "title": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "description": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 320
+        },
+        "terms": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 96
+          },
+          "minItems": 0,
+          "maxItems": 12
+        }
+      }
+    },
+    "decision": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "question"
+      ],
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/identifier"
+        },
+        "question": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "passage": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/identifier"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      }
+    }
+  }
+}
