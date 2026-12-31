@@ -54,14 +54,12 @@ def initialize(root: Path, raw: object, approved_journal: Path | None = None, ex
     for folder in ("journal", "drafts"):
         create_private(root / folder)
     if approved_journal is not None:
-        if file_digest(private_file(approved_journal)) != digest_value(expected_digest):
-            raise ValueError("approved_journal_digest_mismatch")
+        _verify_export(approved_journal, digest_value(expected_digest))
         dest = root / "journal" / "decisions.sqlite3"
         with tempfile.TemporaryDirectory(prefix=".admit-", dir=dest.parent) as folder:
             staged = Path(folder) / dest.name
             _sqlite_backup(approved_journal, staged)
-            if file_digest(approved_journal) != expected_digest:
-                raise ValueError("source_changed_during_install")
+            _verify_export(approved_journal, digest_value(expected_digest))
             staged.replace(dest)
             sync_directory(dest.parent)
     else:
@@ -242,6 +240,15 @@ def _sqlite_backup(src: Path, dest: Path) -> None:
         os.fsync(stream.fileno())
 
 
+def _verify_export(path: Path, expected_digest: str) -> None:
+    private_file(path)
+    if any((path.parent / (path.name + suffix)).exists() or (path.parent / (path.name + suffix)).is_symlink()
+           for suffix in ("-wal", "-shm", "-journal")):
+        raise ValueError("journal_export_must_be_closed")
+    if file_digest(path) != digest_value(expected_digest):
+        raise ValueError("journal_export_digest_mismatch")
+
+
 def backup(root: Path, destination: Path) -> str:
     if quarantined(root):
         raise PermissionError("restored_workstation_requires_reconciliation")
@@ -305,15 +312,11 @@ def reconcile(root: Path, current: Path, expected_digest: str) -> None:
     if current.resolve() == live.resolve():
         raise ValueError("independent_authoritative_journal_required")
     # Require a closed, checkpointed authoritative export, pinned by an independent receipt.
-    if any((current.parent / (current.name + suffix)).exists() for suffix in ("-wal", "-shm", "-journal")):
-        raise ValueError("journal_export_must_be_closed")
-    if file_digest(current) != digest_value(expected_digest):
-        raise ValueError("current_authority_digest_mismatch")
+    _verify_export(current, expected_digest)
     with tempfile.TemporaryDirectory(prefix=".reconcile-", dir=private_dir(live.parent)) as folder:
         following = Path(folder) / "decisions.sqlite3"
         _sqlite_backup(current, following)
-        if file_digest(current) != expected_digest:
-            raise ValueError("authority_changed_during_reconciliation")
+        _verify_export(current, expected_digest)
         with closing(_open(live)) as older, closing(_open(following)) as newer:
             query = "SELECT sequence,kind,key,subject,actor,at,data FROM events ORDER BY sequence"
             expected_events = older.execute(query)

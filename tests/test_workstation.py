@@ -23,7 +23,7 @@ from vjsmag.workstation_files import atomic_write, config, file_digest, json_pri
 from vjsmag.workstation_mlx import _reply
 from vjsmag.workstation_runtime import Hardware, plan
 from vjsmag.workstation_store import (
-    IndexUnavailable, backup, citations, initialize, queue_draft, rebuild, reconcile,
+    IndexUnavailable, backup, citations, draft_queue, initialize, queue_draft, rebuild, reconcile,
     render_draft, restore, search,
 )
 
@@ -134,6 +134,7 @@ class WorkstationTests(unittest.TestCase):
     def test_backup_cannot_restore_revoked_permission(self):
         source, binding = self.enroll()
         rebuild(self.root, self.settings, (binding,), save_catalog=True)
+        draft = queue_draft(self.root, self.settings, (binding,))
         old = self.folder / "old"
         expected = backup(self.root, old)
         with DecisionJournal(self.root / "journal", reviewers=self.settings.reviewers) as journal:
@@ -142,6 +143,7 @@ class WorkstationTests(unittest.TestCase):
         backup(self.root, current)
         target = self.folder / "restored"
         restore(old, target, expected)
+        self.assertEqual(draft_queue(target), (draft,))
         with self.assertRaises(PermissionError):
             rebuild(target, self.settings, (binding,), save_catalog=False)
         with self.assertRaises(ValueError):
@@ -149,6 +151,8 @@ class WorkstationTests(unittest.TestCase):
         reconcile(target, current / "decisions.sqlite3", file_digest(current / "decisions.sqlite3"))
         self.assertEqual(rebuild(target, self.settings, (binding,), save_catalog=False), 0)
         self.assertEqual(search(target, self.settings, "stellar", self.folder / "restored-search.json"), 0)
+        with self.assertRaises(PermissionError):
+            render_draft(target, self.settings, draft, self.folder / "blocked-restore.json")
         (old / "catalog.json").write_text("[]")
         with self.assertRaises(ValueError):
             restore(old, self.folder / "tampered", expected)
@@ -207,6 +211,10 @@ class WorkstationTests(unittest.TestCase):
         self.assertEqual(report.kv_bytes, 1024**3)
         self.assertEqual(plan("linux-cpu", replace(host, available_bytes=1024**3), runtime).code, "low_memory")
         self.assertEqual(plan("linux-cpu", replace(host, available_bytes=None), runtime).code, "memory_unknown")
+        apple = Hardware("Darwin", "arm64", 32 * 1024**3, 10 * 1024**3, True, ())
+        self.assertTrue(plan("apple-silicon", apple, runtime).ready)
+        gpu = replace(host, nvidia=((16 * 1024**3, 5 * 1024**3),))
+        self.assertEqual(plan("linux-nvidia", gpu, runtime).environment["CUDA_VISIBLE_DEVICES"], "0")
         with self.assertRaises(ValueError):
             plan("linux-cpu", host, {**runtime, "host": "0.0.0.0"})
         gguf.unlink()
@@ -261,6 +269,31 @@ class WorkstationTests(unittest.TestCase):
             wheel.write_bytes(b"tamper")
             with self.assertRaises(ValueError):
                 run()
+
+    def test_build_keeps_uv_metadata_out_of_verified_bundle(self):
+        repository = Path(__file__).resolve().parents[1]
+        bundle = self.folder / "verified-build"
+
+        def fake_process(*argv, env=None, **_kwargs):
+            if argv[:3] == ("git", "rev-parse", "HEAD"):
+                return "b" * 40
+            if argv[:2] == ("uv", "build"):
+                wheels = Path(argv[argv.index("--out-dir") + 1])
+                wheels.mkdir()
+                (wheels / ".gitignore").write_text("*")
+                (wheels / "vjsmag-0.1.0-py3-none-any.whl").write_bytes(b"fixture")
+            if argv[:2] == ("cargo", "build"):
+                cargo_bin = Path(env["CARGO_TARGET_DIR"]) / "release" / "vjsmag-bounded-text"
+                cargo_bin.parent.mkdir(parents=True)
+                cargo_bin.write_bytes(b"fixture")
+            return ""
+
+        with patch.object(bundle_tool, "_toolchain"), patch.object(bundle_tool, "_host", return_value="linux-x86_64"):
+            with patch.object(bundle_tool, "_run", side_effect=fake_process):
+                checksum = bundle_tool.build(repository, bundle)
+                manifest, _ = bundle_tool._verify(bundle, checksum)
+        self.assertEqual(manifest["source_sha"], "b" * 40)
+        self.assertFalse((bundle / ".gitignore").exists())
 
     def test_command_diagnostics_do_not_print_private_content(self):
         _, binding = self.enroll()

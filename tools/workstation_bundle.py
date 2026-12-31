@@ -118,8 +118,11 @@ def build(repo: Path, destination: Path) -> str:
         bundle = temp / "bundle"
         bundle.mkdir(mode=0o700)
         _run("uv", "lock", "--check", cwd=repo)
-        _run("uv", "build", "--no-build-isolation", "--wheel", "--out-dir", str(bundle), cwd=repo)
-        wheel, = bundle.glob("vjsmag-*-py3-none-any.whl")
+        wheelhouse = temp / "wheels"
+        _run("uv", "build", "--no-build-isolation", "--wheel", "--out-dir", str(wheelhouse), cwd=repo)
+        built_wheel, = wheelhouse.glob("vjsmag-*-py3-none-any.whl")
+        wheel = bundle / built_wheel.name
+        built_wheel.rename(wheel)
         cargo_target = temp / "target"
         env = {**_environment(), "CARGO_TARGET_DIR": str(cargo_target),
                "CARGO_ENCODED_RUSTFLAGS": f"--remap-path-prefix={repo}=vjsmag"}
@@ -193,7 +196,15 @@ import sys
 
 root = Path(__file__).resolve().parent
 native = root / 'vjsmag-bounded-text'
-if sha256(native.read_bytes()).hexdigest() != {native_digest!r}:
+try:
+    with native.open('rb') as binary:
+        checksum = sha256()
+        for block in iter(lambda: binary.read(1048576), b''):
+            checksum.update(block)
+    verified = checksum.hexdigest() == {native_digest!r}
+except OSError:
+    verified = False
+if not verified:
     print('{{"error":"installed_native_digest_mismatch"}}', file=sys.stderr)
     raise SystemExit(4)
 sys.path.insert(0, str(root / 'site'))
