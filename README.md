@@ -58,6 +58,8 @@ Use the [local workstation distribution](docs/local-workstation.md) for private 
 
 For virtual cue timing, visual composition, and recovery practice, see the [VJ performance rehearsal guide](docs/vj-performance-rehearsal.md).
 
+Use [structured verification](docs/structured-verification.md) for bounded calculations, conflicting evidence and reproducible reasoning benchmarks.
+
 ## Synthetic pilot
 
 ```sh
