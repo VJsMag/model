@@ -15,6 +15,7 @@ from typing import Never, cast
 
 from .decision_journal import DecisionJournal, EvidenceBinding
 from .lineage import RevisionKey
+from .long_context_workstation import prepare_context
 from .workstation_files import (
     atomic_write, config, create_private, digest_value, keys, json_private, locked, private_dir, read_private,
 )
@@ -99,6 +100,9 @@ def _parser() -> argparse.ArgumentParser:
     find.add_argument("--query-file", type=Path, required=True)
     find.add_argument("--output", type=Path, required=True)
     find.add_argument("--limit", type=int, default=5)
+    long_context = commands.add_parser("long-context")
+    long_context.add_argument("--request", type=Path, required=True)
+    long_context.add_argument("--output", type=Path, required=True)
     for name in ("citation", "draft"):
         cmd = commands.add_parser(name)
         cmd.add_argument("--selection", type=Path, required=True)
@@ -167,6 +171,8 @@ def _operation(args: argparse.Namespace, native: Path | None) -> tuple[dict, int
             with DecisionJournal(root / "journal", reviewers=selected.reviewers) as journal:
                 binding_id = journal.bind_evidence(binding, reviewer=selected.operator)
             return {"binding_id": binding_id}, 0
+        if command == "long-context":
+            return prepare_context(root, selected, args.request, args.output)
         if command in {"load", "recover-index"}:
             ids = catalog(json_private(args.catalog if command == "load" else root / "catalog.json"))
             return {"indexed_bindings": rebuild(root, selected, ids, save_catalog=command == "load")}, 0

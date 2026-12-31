@@ -1,0 +1,62 @@
+{
+  "corpus_passage_bytes": 51498,
+  "records": 51,
+  "repeats": 5,
+  "schema": 1,
+  "strategies": {
+    "fixed": {
+      "case_failures": [
+        {
+          "case": "exact_firmware_and_table",
+          "ranks": [
+            2
+          ],
+          "status": "abstain"
+        },
+        {
+          "case": "nested_heading",
+          "ranks": [
+            3
+          ],
+          "status": "abstain"
+        },
+        {
+          "case": "accented_french",
+          "ranks": [
+            0
+          ],
+          "status": "abstain"
+        },
+        {
+          "case": "research_error",
+          "ranks": [
+            0
+          ],
+          "status": "abstain"
+        }
+      ],
+      "cases_passed": 21,
+      "cases_total": 25,
+      "citation_precision": 1.0,
+      "exact_passage_and_locator_ratio": 1.0,
+      "hit_at_5": 0.9048,
+      "latency_p95_ms_including_index_build": 11.356,
+      "median_successful_context_bytes": 1201.5,
+      "mrr": 0.8492,
+      "positive_facets": 21
+    },
+    "hierarchical": {
+      "case_failures": [],
+      "cases_passed": 25,
+      "cases_total": 25,
+      "citation_precision": 1.0,
+      "exact_passage_and_locator_ratio": 1.0,
+      "hit_at_5": 1.0,
+      "latency_p95_ms_including_index_build": 20.993,
+      "median_successful_context_bytes": 1203.0,
+      "mrr": 1.0,
+      "positive_facets": 21
+    }
+  },
+  "synthetic": true
+}
