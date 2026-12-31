@@ -2,6 +2,8 @@
 
 The projection mapping module computes geometry and overlap for a surveyed plane or finite circular cylinder. Calculations run locally with synthetic or caller-provided geometry. A result from either the reference or NumPy solver is an estimate. A technician must establish the acceptance tolerance, validate the measurements and record the result for the actual installation.
 
+For illuminance, material response, ambient light and photometric overlap, see the [projector optics and photometry estimates](projector-photometry.md).
+
 ## API and coordinate conventions
 
 | API | Inputs and outputs |
