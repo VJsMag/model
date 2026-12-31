@@ -238,19 +238,26 @@ class DecisionJournal:
         if not scopes or any(scope.use not in {Use.INDEX, Use.VIEW, Use.QUOTE} for scope in scopes):
             raise ValueError("invalid_workstation_use")
         with self._store.transaction(self._clock()) as now:
-            approved = []
-            for binding_id in ids:
-                entry = self._store.get("evidence_binding", binding_id)
-                if entry is None or not self._has_role(entry.actor, ReviewerRole.RIGHTS):
-                    continue
-                data = entry.data
-                binding = EvidenceBinding(RevisionKey(**data["claim"]), data["evidence_id"],
-                                          RevisionKey(**data["component"]))
-                record = self._bound_evidence(binding)
-                if record and all(self._evaluate_rights(RightsRequest(binding.component, scope), now).permitted
-                                  for scope in scopes):
-                    approved.append(record)
-            yield tuple(approved)
+            yield self._workstation_records(ids, scopes, now)
+
+    def _workstation_records(
+        self, ids: tuple[str, ...], scopes: tuple[RightsScope, ...], now: datetime,
+    ) -> tuple[WorkstationEvidence, ...]:
+        """Resolve bindings inside the caller's existing journal transaction."""
+        approved = []
+        for binding_id in ids:
+            entry = self._store.get("evidence_binding", binding_id)
+            if entry is None or not self._has_role(entry.actor, ReviewerRole.RIGHTS):
+                continue
+            data = entry.data
+            binding = EvidenceBinding(RevisionKey(**data["claim"]), data["evidence_id"],
+                                      RevisionKey(**data["component"]))
+            record = self._bound_evidence(binding)
+            if record and all(self._evaluate_rights(RightsRequest(binding.component, scope), now).permitted
+                              for scope in scopes):
+                approved.append(record)
+        return tuple(approved)
+
 
     def add_claim(
         self, claim: ClaimRevision, *, reviewer: str, reason: str | None = None,

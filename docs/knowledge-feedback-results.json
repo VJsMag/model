@@ -1,0 +1,51 @@
+{
+  "after": "11b9f16944969c8d1513db00c1325ef56e8e9d4b65579f8738998eaa85ede725",
+  "before": null,
+  "cases_with_improvement": [
+    "corrected_profile",
+    "normalized_profile",
+    "technical_alias",
+    "technical_alias_detail",
+    "technical_alias_standby",
+    "archival_specialist",
+    "archival_specialist_details",
+    "archival_specialist_diacritic",
+    "procedure_version",
+    "style_unverified_word",
+    "quote_exact",
+    "quote_exact_substring",
+    "quote_fabricated",
+    "frame_calculation_0",
+    "frame_calculation_1",
+    "frame_calculation_2",
+    "frame_calculation_3",
+    "frame_calculation_4"
+  ],
+  "cases_with_regression": [],
+  "improved": 18,
+  "knowledge_gaps": 1,
+  "metrics": {
+    "after": {
+      "binding": 23,
+      "passed": 23,
+      "response": 23,
+      "routing": 23,
+      "tool": 23
+    },
+    "before": {
+      "binding": 13,
+      "passed": 5,
+      "response": 5,
+      "routing": 17,
+      "tool": 8
+    }
+  },
+  "patterns_linked_while_active": 1,
+  "recurring_patterns": 1,
+  "regressions": 0,
+  "rollback_excluded_withdrawn_evidence": true,
+  "rollback_status": "extractive_candidate",
+  "synthetic": true,
+  "total": 23,
+  "withdrawal_status": "outdated_feedback"
+}
