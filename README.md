@@ -50,6 +50,8 @@ See the [offline interface and ownership boundaries](docs/offline-interface.md),
 
 See the [signal graph, technical decisions and synthetic rig reports](docs/signal-engineering.md) for audiovisual engineering workflows.
 
+Use the [local workstation distribution](docs/local-workstation.md) for private offline installation, evidence review and recovery.
+
 ## Synthetic pilot
 
 ```sh
