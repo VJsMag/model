@@ -2,7 +2,8 @@
 
 from __future__ import annotations
 
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Iterator, Mapping
+from contextlib import contextmanager
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
 from enum import StrEnum
@@ -61,6 +62,29 @@ class Citation:
     snapshot_sha256: str
     locator: Locator
     authority: SourceKind
+
+
+@dataclass(frozen=True)
+class EvidenceBinding:
+    """A trusted rights reviewer binds one claim and evidence pair to a component."""
+
+    claim: RevisionKey
+    evidence_id: str
+    component: RevisionKey
+
+    @property
+    def id(self) -> str:
+        return stable_id("workstation-evidence-v1", self.claim.id, self.evidence_id)
+
+
+@dataclass(frozen=True)
+class WorkstationEvidence:
+    binding_id: str
+    claim: RevisionKey
+    version: str | None
+    statement: str
+    passage: str
+    citation: Citation
 
 
 @dataclass(frozen=True)
@@ -181,6 +205,52 @@ class DecisionJournal:
         with self._store.transaction(self._clock()):
             evidence = self._store.get("evidence", evidence_id)
             return self._citation(evidence) if evidence else None
+
+    def bind_evidence(self, binding: EvidenceBinding, *, reviewer: str) -> str:
+        self._require(reviewer, ReviewerRole.RIGHTS)
+        with self._store.transaction(self._clock()) as now:
+            if self._bound_evidence(binding) is None:
+                raise ValueError("supported_evidence_and_matching_component_required")
+            self._store.append("evidence_binding", binding.id, binding.claim.id, reviewer, now, asdict(binding))
+        return binding.id
+
+    def _bound_evidence(self, binding: EvidenceBinding) -> WorkstationEvidence | None:
+        claim = self._store.get("claim", binding.claim.id)
+        evidence = self._store.get("evidence", binding.evidence_id)
+        component = self._store.latest("media", binding.component.series)
+        if claim is None or evidence is None or component is None or component.key != binding.component.id:
+            return None
+        citation = self._citation(evidence)
+        if citation is None or component.data["record"]["source"] != asdict(citation.source):
+            return None
+        assessment = self._evaluate_claim(binding.claim.id)
+        if assessment.status != "supported" or binding.evidence_id not in assessment.support:
+            return None
+        record = claim.data["record"]
+        return WorkstationEvidence(binding.id, binding.claim, record["product_version"], record["text"],
+                                   evidence.data["passage"], citation)
+
+    @contextmanager
+    def workstation_evidence(
+        self, ids: tuple[str, ...], scopes: tuple[RightsScope, ...],
+    ) -> Iterator[tuple[WorkstationEvidence, ...]]:
+        """Hold a journal snapshot through local presentation of approved material."""
+        if not scopes or any(scope.use not in {Use.INDEX, Use.VIEW, Use.QUOTE} for scope in scopes):
+            raise ValueError("invalid_workstation_use")
+        with self._store.transaction(self._clock()) as now:
+            approved = []
+            for binding_id in ids:
+                entry = self._store.get("evidence_binding", binding_id)
+                if entry is None or not self._has_role(entry.actor, ReviewerRole.RIGHTS):
+                    continue
+                data = entry.data
+                binding = EvidenceBinding(RevisionKey(**data["claim"]), data["evidence_id"],
+                                          RevisionKey(**data["component"]))
+                record = self._bound_evidence(binding)
+                if record and all(self._evaluate_rights(RightsRequest(binding.component, scope), now).permitted
+                                  for scope in scopes):
+                    approved.append(record)
+            yield tuple(approved)
 
     def add_claim(
         self, claim: ClaimRevision, *, reviewer: str, reason: str | None = None,

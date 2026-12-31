@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "profile": "linux-cpu",
+  "operator": "local-reviewer",
+  "reviewers": {
+    "local-reviewer": [
+      "evidence",
+      "rights"
+    ]
+  },
+  "purpose": "internal-editorial",
+  "territory": "CA",
+  "article": null,
+  "status_port": 8765
+}

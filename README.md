@@ -54,6 +54,8 @@ See [publishing engineering](docs/publishing-engineering.md) for pinned website 
 
 See the [release integration audit and offline demonstration](docs/release-integration.md) for the pilot decision and the 53-issue matrix.
 
+Use the [local workstation distribution](docs/local-workstation.md) for private offline installation, evidence review and recovery.
+
 ## Synthetic pilot
 
 ```sh
