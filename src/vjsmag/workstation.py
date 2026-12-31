@@ -18,7 +18,7 @@ from .lineage import RevisionKey
 from .workstation_files import (
     atomic_write, config, create_private, digest_value, keys, json_private, locked, private_dir, read_private,
 )
-from .workstation_runtime import compatible, hardware, plan, python_ready
+from .workstation_runtime import CONTEXTS, KV_BLOCK_BYTES, Tuning, compatible, hardware, plan, python_ready
 from .workstation_store import (
     IndexUnavailable, backup, catalog, citations, draft_queue, index_status, initialize, quarantined,
     queue_draft, rebuild, reconcile, render_draft, restore, search,
@@ -44,7 +44,9 @@ def diagnostic(*, profile: str, root: Path | None = None, native: Path | None = 
         except (OSError, subprocess.SubprocessError):
             native_status = "unavailable"
     return {"python_3_12": python_ready(), "sqlite": sqlite3.sqlite_version, "fts5": fts, "profile": profile,
-            "profile_compatible": compatible(profile, host), "hardware": asdict(host), "native": native_status,
+            "profile_compatible": compatible(profile, host),
+            "hardware": {key: value for key, value in asdict(host).items() if key != "cuda_selector"},
+            "native": native_status,
             "quarantined": quarantined(root) if root is not None else False, "loopback_only": True}
 
 
@@ -110,6 +112,10 @@ def _parser() -> argparse.ArgumentParser:
     verify = commands.add_parser("runtime-plan")
     verify.add_argument("--manifest", type=Path, required=True)
     verify.add_argument("--command-output", type=Path)
+    verify.add_argument("--minimum-context", choices=CONTEXTS, type=int)
+    verify.add_argument("--allow-cpu-fallback", action="store_true")
+    verify.add_argument("--kv-cache", choices=KV_BLOCK_BYTES)
+    verify.add_argument("--no-mmap", action="store_true")
     save = commands.add_parser("backup")
     save.add_argument("archive", type=Path)
     recover = commands.add_parser("restore")
@@ -155,7 +161,8 @@ def _operation(args: argparse.Namespace, native: Path | None) -> tuple[dict, int
         if quarantined(root):
             raise PermissionError("restored_workstation_requires_reconciliation")
         if command == "runtime-plan":
-            proposed = plan(selected.profile, hardware(), json_private(args.manifest))
+            tuning = Tuning(args.minimum_context, args.allow_cpu_fallback, args.kv_cache, not args.no_mmap)
+            proposed = plan(selected.profile, hardware(), json_private(args.manifest), tuning=tuning)
             if args.command_output is not None and proposed.ready:
                 atomic_write(args.command_output, {"argv": proposed.argv, "environment": proposed.environment})
             return proposed.diagnostic(), 0 if proposed.ready else 4
