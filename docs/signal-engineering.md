@@ -103,6 +103,8 @@ them as rational strings.
   stages leave the total and margin unavailable. A subtotal of
   stage measurements is distinct from an observed end-to-end delay.
 
+For offline DSP, tempo and normalized visual controls, see [sound-reactive audiovisual planning](sound-reactive.md).
+
 ## Synthetic decision reports
 
 Run these commands from a checkout. They read no live equipment or
