@@ -22,7 +22,7 @@ from .twin_types import (
     AudioLimits, Component, Conversion, Failover, Fault, FaultKind, HopTiming, Route, Scenario, Service,
     Throw, Traffic, Twin, VideoLimits,
 )
-from .workstation_files import atomic_write, json_private, keys
+from .workstation_files import atomic_write, json_private, keys, scalar
 
 
 def _fraction(value: object) -> Fraction:
@@ -50,7 +50,8 @@ def _component(raw: object) -> Component:
     item = keys(raw, "device requires domains video audio throw fabric_bit_s")
     device = keys(item["device"], "id model equipment firmware manufacturer_url availability eol_on")
     gear = Device(device["id"], device["model"], Equipment(device["equipment"]), device["firmware"],
-                  device["manufacturer_url"], device["availability"],
+                  scalar(device["manufacturer_url"], 1024) if device["manufacturer_url"] is not None else None,
+                  device["availability"],
                   date.fromisoformat(device["eol_on"]) if device["eol_on"] is not None else None)
     video = None
     if item["video"] is not None:
@@ -108,8 +109,8 @@ def _segment(raw: object) -> Segment:
 def _timing(raw: object) -> HopTiming:
     row = keys(raw, "hop stage")
     stage = keys(row["stage"], "label seconds basis provenance")
-    return HopTiming(row["hop"], LatencyStage(stage["label"], _optional(stage["seconds"]), TimingBasis(stage["basis"]),
-                                              stage["provenance"]))
+    return HopTiming(row["hop"], LatencyStage(scalar(stage["label"]), _optional(stage["seconds"]), TimingBasis(stage["basis"]),
+                                              scalar(stage["provenance"], 256)))
 
 
 def _route(raw: object) -> Route:

@@ -263,3 +263,20 @@ def test_cli_runs_a_private_scenario_and_does_not_log_its_ids(tmp_path, capsys):
     incident.write_text(json.dumps({"faults": [{"kind": "device", "id": "unknown"}], "traffic": [], "manual_switches": []}))
     assert main(["--plan", str(request), "--scenario", str(incident), "--output", str(bad_output)]) == 2
     assert not bad_output.exists()
+
+
+def test_malformed_private_timing_and_device_reference_return_generic_error(tmp_path, capsys):
+    tmp_path.chmod(0o700)
+    request, output = tmp_path / "plan.json", tmp_path / "report.json"
+    raw = serializable({"schema": 1, "as_of": AS_OF, "twin": asdict(mapping())})
+    timing = raw["twin"]["timing"][0]["stage"]
+    timing["label"] = ["private input"]
+    atomic_write(request, raw)
+    args = ["--plan", str(request), "--output", str(output)]
+    assert main(args) == 2
+    timing["label"] = "synthetic ingress"
+    raw["twin"]["components"][0]["device"]["manufacturer_url"] = 42
+    atomic_write(request, raw, replace=True)
+    assert main(args) == 2
+    assert not output.exists()
+    assert capsys.readouterr().err == '{"error":"invalid_or_unavailable_twin_input"}\n' * 2
