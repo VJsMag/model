@@ -14,6 +14,7 @@ import sys
 from typing import Never, cast
 
 from .decision_journal import DecisionJournal, EvidenceBinding
+from .feedback_workstation import feedback, register as register_feedback
 from .lineage import RevisionKey
 from .workstation_files import (
     atomic_write, config, create_private, digest_value, keys, json_private, locked, private_dir, read_private,
@@ -91,6 +92,7 @@ def _parser() -> argparse.ArgumentParser:
     new.add_argument("--journal-sha256")
     for command in ("doctor", "recover-index", "draft-list", "serve-status"):
         commands.add_parser(command)
+    register_feedback(commands.add_parser("feedback"))
     bind = commands.add_parser("bind")
     bind.add_argument("--approval", type=Path, required=True)
     load = commands.add_parser("load")
@@ -154,6 +156,8 @@ def _operation(args: argparse.Namespace, native: Path | None) -> tuple[dict, int
             return {"status": "reconciled", "rebuild_required": True}, 0
         if quarantined(root):
             raise PermissionError("restored_workstation_requires_reconciliation")
+        if command == "feedback":
+            return feedback(root, selected, args)
         if command == "runtime-plan":
             proposed = plan(selected.profile, hardware(), json_private(args.manifest))
             if args.command_output is not None and proposed.ready:
