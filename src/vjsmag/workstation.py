@@ -13,6 +13,7 @@ import subprocess
 import sys
 from typing import Never, cast
 
+from .composition_local import composition
 from .decision_journal import DecisionJournal, EvidenceBinding
 from .lineage import RevisionKey
 from .workstation_files import (
@@ -91,6 +92,10 @@ def _parser() -> argparse.ArgumentParser:
     new.add_argument("--journal-sha256")
     for command in ("doctor", "recover-index", "draft-list", "serve-status"):
         commands.add_parser(command)
+    inspect = commands.add_parser("composition")
+    inspect.add_argument("--request", type=Path, required=True)
+    inspect.add_argument("--output", type=Path, required=True)
+    inspect.add_argument("--vision", type=Path)
     bind = commands.add_parser("bind")
     bind.add_argument("--approval", type=Path, required=True)
     load = commands.add_parser("load")
@@ -154,6 +159,8 @@ def _operation(args: argparse.Namespace, native: Path | None) -> tuple[dict, int
             return {"status": "reconciled", "rebuild_required": True}, 0
         if quarantined(root):
             raise PermissionError("restored_workstation_requires_reconciliation")
+        if command == "composition":
+            return composition(root, selected, args.request, args.output, args.vision), 0
         if command == "runtime-plan":
             proposed = plan(selected.profile, hardware(), json_private(args.manifest))
             if args.command_output is not None and proposed.ready:
