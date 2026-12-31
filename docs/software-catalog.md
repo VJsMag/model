@@ -6,6 +6,8 @@ and hardware. The catalogue distinguishes official documentation, community
 reports and independently executed tests. An exact-scope report alone leaves
 compatibility unconfirmed.
 
+See [creative coding and real-time graphics](creative-coding.md) for graphics backend scope, shader validation and reproducible reference scenes.
+
 ## Coverage
 
 Run the curated queue offline with Python 3.12.
