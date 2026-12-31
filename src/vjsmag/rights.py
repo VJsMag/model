@@ -25,6 +25,8 @@ class MediaKind(StrEnum):
 
 class Use(StrEnum):
     VIEW = "view"
+    DECODE = "decode"
+    ANALYZE = "analyze"
     INDEX = "index"
     QUOTE = "quote"
     TRANSLATE = "translate"

@@ -1,0 +1,126 @@
+{
+  "backend": {
+    "numpy": "2.2.6",
+    "opencv": "4.12.0"
+  },
+  "ffmpeg": "ffmpeg version 7.1.5-0+deb13u1 Copyright (c) 2000-2026 the FFmpeg developers",
+  "fixtures": {
+    "accelerating_animation": {
+      "exact_decoded_raster": true,
+      "exact_timing": true,
+      "expected_transitions": 0,
+      "false_positives": 0,
+      "fixture_sha256": "30c4703464d652423449972fa0eb5275634e5cb0db0f7d60250a6440b8e4d380",
+      "global_translation_pairs": 14,
+      "max_pts_error_seconds": 0.0,
+      "median_acceleration_error_px_s2": 0.41,
+      "passed": true,
+      "track_samples": 753,
+      "tracking_p50_error_px": 0.0017,
+      "tracking_p95_error_px": 0.0259,
+      "true_positives": 0
+    },
+    "closed_loop": {
+      "exact_decoded_raster": true,
+      "exact_timing": true,
+      "expected_transitions": 0,
+      "false_positives": 0,
+      "fixture_sha256": "ec4426889ae34b1cf834809ea5c5aa6d01bfa9b8a3d16c6fdea71143bf8a6866",
+      "max_pts_error_seconds": 0.0,
+      "passed": true,
+      "period_frames": 16,
+      "period_seconds": "16/25",
+      "true_positives": 0
+    },
+    "coherent_zoom": {
+      "exact_decoded_raster": true,
+      "exact_timing": true,
+      "expected_transitions": 0,
+      "false_positives": 0,
+      "fixture_sha256": "dd2e6c26ff79135ccb6ee845bb925ce43269e8fcd827eca14d2eed30842841bb",
+      "max_pts_error_seconds": 0.0,
+      "median_pair_scale_ratio": 1.02039,
+      "passed": true,
+      "scale_candidates": 15,
+      "true_positives": 0
+    },
+    "continuous_fade": {
+      "exact_decoded_raster": true,
+      "exact_timing": true,
+      "expected_transitions": 0,
+      "false_positives": 0,
+      "fixture_sha256": "2d455c3804ae57a2dc7acc5d05854a2e348fac7100ae59d97fee5a614f60e334",
+      "gradual_transitions": 1,
+      "max_pts_error_seconds": 0.0,
+      "passed": true,
+      "true_positives": 0
+    },
+    "flash_cut_sync": {
+      "exact_decoded_raster": true,
+      "exact_timing": true,
+      "expected_transitions": 5,
+      "false_positives": 0,
+      "fixture_sha256": "436f979aab28992dc06f471166e355f727317f5839976b239bbb4209f89002d2",
+      "max_pts_error_seconds": 0.0,
+      "passed": true,
+      "sync_audio_minus_picture_seconds": "1/20",
+      "sync_candidates": 4,
+      "sync_offset_error_seconds": 0.0,
+      "true_positives": 5
+    },
+    "global_translation": {
+      "exact_decoded_raster": true,
+      "exact_timing": true,
+      "expected_transitions": 0,
+      "false_positives": 0,
+      "fixture_sha256": "5ce45483913d30654aa5d018da812fa8e9c8eddda97a3a7c1f39c42821abd883",
+      "global_translation_pairs": 24,
+      "max_pts_error_seconds": 0.0,
+      "passed": true,
+      "track_samples": 971,
+      "tracking_p50_error_px": 0.0032,
+      "tracking_p95_error_px": 0.0863,
+      "true_positives": 0
+    },
+    "local_deformation": {
+      "exact_decoded_raster": true,
+      "exact_timing": true,
+      "expected_transitions": 0,
+      "false_positives": 0,
+      "fixture_sha256": "d00b9f3c00666e11286f0c32e48366b0d033f99ba8ace9cb6ef523c48c53294b",
+      "max_pts_error_seconds": 0.0,
+      "nonuniform_pairs": 13,
+      "passed": true,
+      "true_positives": 0
+    },
+    "static_hold": {
+      "exact_decoded_raster": true,
+      "exact_timing": true,
+      "expected_transitions": 0,
+      "false_positives": 0,
+      "fixture_sha256": "f9f3d2cf192697ac2c21ff4203fd8400293021533d36fa9e0fcf8fd14873996d",
+      "held_frames": 20,
+      "max_pts_error_seconds": 0.0,
+      "passed": true,
+      "true_positives": 0
+    },
+    "variable_timing": {
+      "exact_decoded_raster": true,
+      "exact_timing": true,
+      "expected_transitions": 0,
+      "false_positives": 0,
+      "fixture_sha256": "f9cb9c72180b56dd5a1d3ab65a3ebd2a4b67c598d61df45da95d77411592fefd",
+      "max_pts_error_seconds": 0.0,
+      "passed": true,
+      "true_positives": 0,
+      "varied_sample_intervals": true
+    }
+  },
+  "passed": 9,
+  "private_media_execution": "NOT EXECUTED",
+  "schema": 1,
+  "synthetic": true,
+  "total": 9,
+  "transition_precision": 1.0,
+  "transition_recall": 1.0
+}
