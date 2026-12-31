@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="548" viewBox="0 0 1000 548" role="img">
+<title>Planar homography</title>
+<desc>A measured coordinate grid and its projective image in a synthetic camera.</desc>
+<rect width="1000" height="548" fill="#f3f7fb"/>
+<g font-family="DejaVu Sans, sans-serif">
+<text x="32.00" y="46.00" font-size="28" fill="#14273b" font-weight="700">Planar homography</text>
+<text x="32.00" y="72.00" font-size="14" fill="#49617a">A measured coordinate grid and its projective image in a synthetic camera.</text>
+<rect x="30" y="106" width="430" height="376" rx="8" fill="#ffffff"/>
+<rect x="520" y="106" width="450" height="376" rx="8" fill="#ffffff"/>
+<text x="50.00" y="133.00" font-size="14" fill="#14273b" font-weight="700">Survey plane · metres</text>
+<text x="540.00" y="133.00" font-size="14" fill="#14273b" font-weight="700">Rectified raster · pixels</text>
+<rect x="548" y="146" width="392" height="294" fill="#f8fbff" stroke="#c8d6e5"/>
+<text x="64.00" y="423.00" font-size="14" fill="#49617a">u → right     v ↓ down</text>
+<text x="548.00" y="462.00" font-size="14" fill="#49617a">0,0 at raster edge     800 × 600</text>
+<line x1="64.00" y1="206.00" x2="64.00" y2="396.00" stroke="#236bbb" stroke-width="1.2"/>
+<line x1="636.20" y1="195.00" x2="646.00" y2="317.50" stroke="#236bbb" stroke-width="1.2"/>
+<line x1="149.00" y1="206.00" x2="149.00" y2="396.00" stroke="#236bbb" stroke-width="1.2"/>
+<line x1="707.25" y1="195.82" x2="705.50" y2="300.70" stroke="#236bbb" stroke-width="1.2"/>
+<line x1="234.00" y1="206.00" x2="234.00" y2="396.00" stroke="#236bbb" stroke-width="1.2"/>
+<line x1="758.00" y1="196.40" x2="750.12" y2="288.10" stroke="#236bbb" stroke-width="1.2"/>
+<line x1="319.00" y1="206.00" x2="319.00" y2="396.00" stroke="#236bbb" stroke-width="1.2"/>
+<line x1="796.06" y1="196.84" x2="784.83" y2="278.30" stroke="#236bbb" stroke-width="1.2"/>
+<line x1="404.00" y1="206.00" x2="404.00" y2="396.00" stroke="#236bbb" stroke-width="1.2"/>
+<line x1="825.67" y1="197.18" x2="812.60" y2="270.46" stroke="#236bbb" stroke-width="1.2"/>
+<line x1="64.00" y1="206.00" x2="404.00" y2="206.00" stroke="#236bbb" stroke-width="1.2"/>
+<line x1="636.20" y1="195.00" x2="825.67" y2="197.18" stroke="#236bbb" stroke-width="1.2"/>
+<line x1="64.00" y1="253.50" x2="404.00" y2="253.50" stroke="#236bbb" stroke-width="1.2"/>
+<line x1="639.00" y1="230.00" x2="822.14" y2="216.98" stroke="#236bbb" stroke-width="1.2"/>
+<line x1="64.00" y1="301.00" x2="404.00" y2="301.00" stroke="#236bbb" stroke-width="1.2"/>
+<line x1="641.55" y1="261.82" x2="818.79" y2="235.75" stroke="#236bbb" stroke-width="1.2"/>
+<line x1="64.00" y1="348.50" x2="404.00" y2="348.50" stroke="#236bbb" stroke-width="1.2"/>
+<line x1="643.87" y1="290.87" x2="815.62" y2="253.55" stroke="#236bbb" stroke-width="1.2"/>
+<line x1="64.00" y1="396.00" x2="404.00" y2="396.00" stroke="#236bbb" stroke-width="1.2"/>
+<line x1="646.00" y1="317.50" x2="812.60" y2="270.46" stroke="#236bbb" stroke-width="1.2"/>
+<circle cx="64.00" cy="206.00" r="5" fill="#b74b21" stroke="#fff" stroke-width="1"/>
+<circle cx="636.20" cy="195.00" r="5" fill="#b74b21" stroke="#fff" stroke-width="1"/>
+<circle cx="404.00" cy="206.00" r="5" fill="#b74b21" stroke="#fff" stroke-width="1"/>
+<circle cx="825.67" cy="197.18" r="5" fill="#b74b21" stroke="#fff" stroke-width="1"/>
+<circle cx="64.00" cy="396.00" r="5" fill="#b74b21" stroke="#fff" stroke-width="1"/>
+<circle cx="646.00" cy="317.50" r="5" fill="#b74b21" stroke="#fff" stroke-width="1"/>
+<circle cx="404.00" cy="396.00" r="5" fill="#b74b21" stroke="#fff" stroke-width="1"/>
+<circle cx="812.60" cy="270.46" r="5" fill="#b74b21" stroke="#fff" stroke-width="1"/>
+<circle cx="149.00" cy="301.00" r="5" fill="#087d8e" stroke="#fff" stroke-width="1"/>
+<circle cx="706.31" cy="252.29" r="5" fill="#087d8e" stroke="#fff" stroke-width="1"/>
+<circle cx="319.00" cy="301.00" r="5" fill="#087d8e" stroke="#fff" stroke-width="1"/>
+<circle cx="790.12" cy="239.96" r="5" fill="#087d8e" stroke="#fff" stroke-width="1"/>
+<circle cx="234.00" cy="253.50" r="5" fill="#087d8e" stroke="#fff" stroke-width="1"/>
+<circle cx="755.83" cy="221.70" r="5" fill="#087d8e" stroke="#fff" stroke-width="1"/>
+<circle cx="234.00" cy="348.50" r="5" fill="#087d8e" stroke="#fff" stroke-width="1"/>
+<circle cx="751.90" cy="267.39" r="5" fill="#087d8e" stroke="#fff" stroke-width="1"/>
+<circle cx="50.00" cy="515.00" r="5" fill="#b74b21" stroke="#fff" stroke-width="1"/>
+<text x="64.00" y="520.00" font-size="14" fill="#14273b">Fit control</text>
+<circle cx="181.00" cy="515.00" r="5" fill="#087d8e" stroke="#fff" stroke-width="1"/>
+<text x="195.00" y="520.00" font-size="14" fill="#14273b">Independent check</text>
+<text x="520.00" y="520.00" font-size="14" fill="#49617a">Fit and checks use separate synthetic points.</text>
+</g>
+</svg>
