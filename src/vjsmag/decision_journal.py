@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 from collections.abc import Callable, Mapping
-from dataclasses import asdict, dataclass
+from dataclasses import asdict, dataclass, field, replace
 from datetime import date, datetime, timezone
 from enum import StrEnum
 from pathlib import Path
@@ -69,6 +69,10 @@ class AuthorizedCitation:
     publisher: str
     published_on: date | None = None
     locale: str | None = None
+    product_version: str | None = None
+    private_passage: str | None = field(default=None, repr=False)
+    may_quote: bool = False
+    may_translate: bool = False
 
 
 @dataclass(frozen=True)
@@ -341,41 +345,93 @@ class DecisionJournal:
         """Resolve exact claims and their authorized citations in a single current snapshot."""
         if scope.use not in {Use.VIEW, Use.INDEX}:
             raise ValueError("graph_view_or_index_scope_required")
+        return self._authorized_claims(expected, scope, source_requests)
+
+    def authorized_passages(
+        self, expected: tuple[ClaimRevision, ...], scope: RightsScope,
+        source_requests: Mapping[RevisionKey, RightsRequest], *,
+        quote_requests: Mapping[RevisionKey, RightsRequest] | None = None,
+        translation_requests: Mapping[RevisionKey, RightsRequest] | None = None,
+    ) -> tuple[AuthorizedClaim, ...]:
+        """Resolve private comparison passages and separate output grants atomically."""
+        if scope.use is not Use.VIEW:
+            raise ValueError("passage_private_view_scope_required")
+        return self._authorized_claims(expected, scope, source_requests, private_passages=True,
+                                       quote_requests=quote_requests, translation_requests=translation_requests)
+
+    def _authorized_claims(
+        self, expected: tuple[ClaimRevision, ...], scope: RightsScope,
+        source_requests: Mapping[RevisionKey, RightsRequest], *, private_passages: bool = False,
+        quote_requests: Mapping[RevisionKey, RightsRequest] | None = None,
+        translation_requests: Mapping[RevisionKey, RightsRequest] | None = None,
+    ) -> tuple[AuthorizedClaim, ...]:
         with self._store.transaction(self._clock()) as now:
-            allowed: dict[RevisionKey, tuple[str, date | None, str] | None] = {}
+            return self._resolve_authorized_claims(
+                expected, scope, source_requests, now, private_passages=private_passages,
+                quote_requests=quote_requests, translation_requests=translation_requests,
+            )
 
-            def authorize(evidence_id: str) -> AuthorizedCitation | None:
-                entry = self._store.get("evidence", evidence_id)
-                citation = self._citation(entry) if entry else None
-                if citation is None:
-                    return None
-                source_key = citation.source
-                if source_key not in allowed:
-                    request = source_requests.get(source_key)
-                    media = self._store.get("media", request.component.id) if request and request.scope == scope else None
-                    source = self._store.get("source", source_key.id)
-                    allowed[source_key] = None
-                    if (request and media and source and RevisionKey(**media.data["record"]["source"]) == source_key
-                            and self._evaluate_rights(request, now).permitted):
-                        record = source.data["record"]
-                        published_on = date.fromisoformat(record["published_on"]) if record["published_on"] else None
-                        allowed[source_key] = record["publisher"], published_on, record["locale"]
-                metadata = allowed[source_key]
-                return AuthorizedCitation(citation, *metadata) if metadata is not None else None
+    def _resolve_authorized_claims(
+        self, expected: tuple[ClaimRevision, ...], scope: RightsScope,
+        source_requests: Mapping[RevisionKey, RightsRequest], now: datetime, *, private_passages: bool = False,
+        quote_requests: Mapping[RevisionKey, RightsRequest] | None = None,
+        translation_requests: Mapping[RevisionKey, RightsRequest] | None = None,
+    ) -> tuple[AuthorizedClaim, ...]:
+        """Resolve claims inside a transaction already held by the local caller."""
+        allowed: dict[RevisionKey, tuple[RightsRequest, str, date | None, str, str | None] | None] = {}
+        display: dict[tuple[RevisionKey, Use], bool] = {}
 
-            results = []
-            for claim in expected:
-                result = self._exact_claim(claim)
-                support = tuple(authorize(item) for item in result.support)
-                contradictions = tuple(authorize(item) for item in result.contradictions)
-                if not (support or contradictions) or None in (*support, *contradictions):
-                    results.append(AuthorizedClaim("unavailable"))
-                    continue
-                dates = (datetime.fromisoformat(item.at).date() for key in result.reviews
-                         if (item := self._store.get("review", key)) is not None)
-                results.append(AuthorizedClaim(result.status, tuple(item for item in support if item is not None),
-                                               tuple(item for item in contradictions if item is not None), max(dates, default=None)))
-            return tuple(results)
+        def output_grant(
+            source: RevisionKey, view: RightsRequest, requests: Mapping[RevisionKey, RightsRequest] | None, use: Use,
+        ) -> bool:
+            key = (source, use)
+            if key not in display:
+                request = requests.get(source) if requests is not None else None
+                display[key] = (request is not None and request.component == view.component
+                                and request.scope == replace(scope, use=use) and self._evaluate_rights(request, now).permitted)
+            return display[key]
+
+        def authorize(evidence_id: str) -> AuthorizedCitation | None:
+            entry = self._store.get("evidence", evidence_id)
+            citation = self._citation(entry) if entry else None
+            if citation is None:
+                return None
+            source_key = citation.source
+            if source_key not in allowed:
+                request = source_requests.get(source_key)
+                media = self._store.get("media", request.component.id) if request and request.scope == scope else None
+                source = self._store.get("source", source_key.id)
+                allowed[source_key] = None
+                if (request and media and source and RevisionKey(**media.data["record"]["source"]) == source_key
+                        and self._evaluate_rights(request, now).permitted):
+                    record = source.data["record"]
+                    published_on = date.fromisoformat(record["published_on"]) if record["published_on"] else None
+                    allowed[source_key] = request, record["publisher"], published_on, record["locale"], record["product_version"]
+            metadata = allowed[source_key]
+            if metadata is None or entry is None:
+                return None
+            view, publisher, published, locale, version = metadata
+            if not private_passages:
+                return AuthorizedCitation(citation, publisher, published, locale, version)
+            return AuthorizedCitation(
+                citation, publisher, published, locale, version, private_passage=entry.data["passage"],
+                may_quote=output_grant(source_key, view, quote_requests, Use.QUOTE),
+                may_translate=output_grant(source_key, view, translation_requests, Use.TRANSLATE),
+            )
+
+        results = []
+        for claim in expected:
+            result = self._exact_claim(claim)
+            support = tuple(authorize(item) for item in result.support)
+            contradictions = tuple(authorize(item) for item in result.contradictions)
+            if not (support or contradictions) or None in (*support, *contradictions):
+                results.append(AuthorizedClaim("unavailable"))
+                continue
+            dates = (datetime.fromisoformat(item.at).date() for key in result.reviews
+                     if (item := self._store.get("review", key)) is not None)
+            results.append(AuthorizedClaim(result.status, tuple(item for item in support if item is not None),
+                                           tuple(item for item in contradictions if item is not None), max(dates, default=None)))
+        return tuple(results)
 
     def add_media(self, media: MediaRevision, *, reviewer: str, reason: str | None = None) -> None:
         self._require(reviewer, ReviewerRole.RIGHTS)
