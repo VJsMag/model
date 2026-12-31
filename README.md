@@ -49,6 +49,7 @@ pushing, and keep private data out of the checkout.
 See the [offline interface and ownership boundaries](docs/offline-interface.md), [architecture epic #1](https://github.com/VJsMag/model/issues/1) and [bootstrap #2](https://github.com/VJsMag/model/issues/2).
 
 See the [signal graph, technical decisions and synthetic rig reports](docs/signal-engineering.md) for audiovisual engineering workflows.
+See the [AV technician workflow and incident simulator](docs/av-technician-operations.md) for show paperwork, monitoring and recovery.
 
 ## Synthetic pilot
 

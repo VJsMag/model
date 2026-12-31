@@ -316,10 +316,26 @@ class SignalGraph:
         hop = self._hops[hop_id]
         return _binding("av-hop-v1", asdict(hop), self.port_binding(hop.source), self.port_binding(hop.sink))
 
+    def device(self, device_id: str) -> Device:
+        """Return the exact equipment declaration used in route bindings."""
+        return self._devices[device_id]
+
     def lifecycle(self, device_id: str) -> tuple[str | None, date | None]:
         """Catalogue metadata. A missing EOL date remains unknown."""
         device = self._devices[device_id]
         return device.availability, device.eol_on
+
+    @staticmethod
+    def _structural_problem(hop: PathHop, source: Port, sink: Port) -> str | None:
+        direct = hop.kind is HopKind.LINK
+        directions = (Direction.OUT, Direction.IN) if direct else (Direction.IN, Direction.OUT)
+        if (source.direction, sink.direction) != directions:
+            return "wrong_direction"
+        if not direct and source.device != sink.device:
+            return "invalid_link_scope"
+        if source.essence is not sink.essence:
+            return "essence_mismatch"
+        return None
 
     def assess(self, hop_id: str, *, on: date, evidence: ReviewedSpecifications | None = None) -> Decision:
         if type(on) is not date:
@@ -342,13 +358,8 @@ class SignalGraph:
         citations = tuple(sorted({ref for observations in positive + negative for ref in observations}))
         endpoint_refs, hop_refs = positive[:2], positive[2]
         direct = hop.kind is HopKind.LINK
-        directions = (Direction.OUT, Direction.IN) if direct else (Direction.IN, Direction.OUT)
-        if (source.direction, sink.direction) != directions:
-            return result(Verdict.INCOMPATIBLE, "wrong_direction")
-        if not direct and source.device != sink.device:
-            return result(Verdict.INCOMPATIBLE, "invalid_link_scope")
-        if source.essence is not sink.essence:
-            return result(Verdict.INCOMPATIBLE, "essence_mismatch")
+        if problem := self._structural_problem(hop, source, sink):
+            return result(Verdict.INCOMPATIBLE, problem)
         for port in (source, sink):
             missing = _incomplete(port, self._devices[port.device])
             if missing:
@@ -434,6 +445,15 @@ class SignalGraph:
         if len(set(path_ports)) != len(path_ports):
             raise ValueError("cyclic_signal_path")
         return route
+
+    def path_ports(self, hops: tuple[str, ...]) -> tuple[Port, ...]:
+        """Resolve the ordered logical ports of a declared route."""
+        route = self._route(hops)
+        ports = (self._ports[route[0].source], *(self._ports[hop.sink] for hop in route))
+        for hop, source, sink in zip(route, ports[:-1], ports[1:], strict=True):
+            if problem := self._structural_problem(hop, source, sink):
+                raise ValueError(problem)
+        return ports
 
     def path(self, hops: tuple[str, ...], *, on: date, evidence: ReviewedSpecifications | None = None) -> PathDecision:
         decisions = tuple(self.assess(hop.id, on=on, evidence=evidence) for hop in self._route(hops))
