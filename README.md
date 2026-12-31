@@ -50,6 +50,8 @@ See the [offline interface and ownership boundaries](docs/offline-interface.md),
 
 See the [signal graph, technical decisions and synthetic rig reports](docs/signal-engineering.md) for audiovisual engineering workflows.
 
+See the [release integration audit and offline demonstration](docs/release-integration.md) for the pilot decision and the 53-issue matrix.
+
 ## Synthetic pilot
 
 ```sh
