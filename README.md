@@ -50,6 +50,7 @@ See the [offline interface and ownership boundaries](docs/offline-interface.md),
 
 See the [signal graph, technical decisions and synthetic rig reports](docs/signal-engineering.md) for audiovisual engineering workflows.
 See the [public discovery prototype and benchmark](docs/search-proposal.md) for standalone publication search.
+See [publishing engineering](docs/publishing-engineering.md) for pinned website audits, local previews and repair history.
 
 ## Synthetic pilot
 
