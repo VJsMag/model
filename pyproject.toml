@@ -26,6 +26,7 @@ packages = ["vjsmag", "vjsmag.schemas"]
 package-dir = { "" = "src", "vjsmag.schemas" = "contracts" }
 
 [tool.setuptools.package-data]
+"vjsmag" = ["discovery_static/*.js", "discovery_static/*.html"]
 "vjsmag.schemas" = ["*.schema.json"]
 
 [tool.pytest.ini_options]

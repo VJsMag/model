@@ -1,0 +1,49 @@
+{
+  "schema_version": 1,
+  "groups": [
+    [
+      "projection mapping",
+      "cartographie vidéo",
+      "mapeamento de projeção"
+    ],
+    [
+      "caption",
+      "sous-titres",
+      "legendas"
+    ],
+    [
+      "cue sheet",
+      "feuille de conduite",
+      "folha de cues"
+    ],
+    [
+      "line-check slate",
+      "mire de contrôle"
+    ],
+    [
+      "NDI",
+      "Network Device Interface"
+    ],
+    [
+      "live cinema",
+      "cinéma en direct"
+    ],
+    [
+      "multicast",
+      "multidiffusion"
+    ],
+    [
+      "homography",
+      "homographie",
+      "homografia"
+    ],
+    [
+      "pixel pitch",
+      "pas de pixel"
+    ],
+    [
+      "feedback",
+      "retroalimentação"
+    ]
+  ]
+}

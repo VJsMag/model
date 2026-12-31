@@ -1,0 +1,957 @@
+{
+  "schema_version": 1,
+  "articles": [
+    {
+      "id": "sonar-review",
+      "revision": "r1",
+      "visibility": "public",
+      "path": "/sonar-review/",
+      "canonical_path": "/sonar-review/",
+      "date": "2025-07-01",
+      "title": "Night projections in Barcelona",
+      "description": "A festival retrospective about outdoor projections.",
+      "label": "Retrospective",
+      "headings": [],
+      "body": [
+        "At Sónar, the stage design balanced the bright urban skyline with a low-contrast wash.",
+        "The set credited Élise Núñez for live visuals."
+      ],
+      "topics": [
+        "Festivals",
+        "Projection"
+      ],
+      "authors": [
+        "Ana Martín"
+      ],
+      "artists": [
+        "Élise Núñez"
+      ],
+      "festivals": [
+        "Sónar"
+      ],
+      "venues": [
+        "Fira Montjuïc"
+      ],
+      "software": [],
+      "versions": [],
+      "models": [],
+      "protocols": [],
+      "codecs": [],
+      "media": [],
+      "entities": [
+        {
+          "id": "sonar",
+          "kind": "festival",
+          "label": "Sónar",
+          "aliases": []
+        }
+      ]
+    },
+    {
+      "id": "sonar-interview",
+      "revision": "r1",
+      "visibility": "public",
+      "path": "/sonar-interview/",
+      "canonical_path": "/sonar-interview/",
+      "date": "2025-07-02",
+      "title": "A conversation about modular visuals",
+      "description": "A VJ interview on collaborative methods.",
+      "label": "Interview",
+      "headings": [],
+      "body": [
+        "Núñez describes the work of a video team during the Sónar festival.",
+        "The design uses layered silhouettes rather than recorded footage."
+      ],
+      "topics": [
+        "Festivals",
+        "Interviews"
+      ],
+      "authors": [
+        "Ana Martín"
+      ],
+      "artists": [
+        "Élise Núñez"
+      ],
+      "festivals": [
+        "Sónar"
+      ],
+      "venues": [],
+      "software": [],
+      "versions": [],
+      "models": [],
+      "protocols": [],
+      "codecs": [],
+      "media": [],
+      "entities": [
+        {
+          "id": "sonar",
+          "kind": "festival",
+          "label": "Sónar",
+          "aliases": []
+        }
+      ]
+    },
+    {
+      "id": "frame-guide",
+      "revision": "r1",
+      "visibility": "public",
+      "path": "/frame-guide/",
+      "canonical_path": "/frame-guide/",
+      "date": "2026-03-01",
+      "title": "Where Did the Missing Frame Go",
+      "description": "A troubleshooting guide for smooth footage.",
+      "label": "Guide",
+      "headings": [
+        "DXV3 and export cadence"
+      ],
+      "body": [
+        "Export a DXV3 test clip, then compare render time and frame pacing against the house export.",
+        "The DXV3 Alpha file is the reference when the media needs a transparent background."
+      ],
+      "topics": [
+        "Playback",
+        "Codecs"
+      ],
+      "authors": [
+        "Rui Sá"
+      ],
+      "artists": [],
+      "festivals": [],
+      "venues": [],
+      "software": [
+        "Resolume Arena"
+      ],
+      "versions": [
+        "7.22.1"
+      ],
+      "models": [],
+      "protocols": [],
+      "codecs": [
+        "DXV3"
+      ],
+      "media": [
+        {
+          "title": "DXV3 Alpha example",
+          "label": "Download the test clip",
+          "file_type": "mov"
+        }
+      ],
+      "entities": []
+    },
+    {
+      "id": "dxv-decoy",
+      "revision": "r1",
+      "visibility": "public",
+      "path": "/dxv-decoy/",
+      "canonical_path": "/dxv-decoy/",
+      "date": "2026-03-01",
+      "title": "Prototype frame exporter",
+      "description": "An experimental digital format.",
+      "label": "Guide",
+      "headings": [],
+      "body": [
+        "This fictional exporter uses the token DXV30 in a diagnostic log."
+      ],
+      "topics": [
+        "Codecs"
+      ],
+      "authors": [],
+      "artists": [],
+      "festivals": [],
+      "venues": [],
+      "software": [],
+      "versions": [],
+      "models": [],
+      "protocols": [],
+      "codecs": [
+        "DXV30"
+      ],
+      "media": [],
+      "entities": []
+    },
+    {
+      "id": "ndi-guide",
+      "revision": "r1",
+      "visibility": "public",
+      "path": "/ndi-guide/",
+      "canonical_path": "/ndi-guide/",
+      "date": "2026-04-04",
+      "title": "NDI Guest VJ Handoff",
+      "description": "An NDI and cue sheet guide for guest VJs.",
+      "label": "Guide",
+      "headings": [
+        "Line-check slate",
+        "Receiver rehearsal"
+      ],
+      "body": [
+        "Show a line-check slate at the receiver before the first live input is selected.",
+        "Confirm a known test frame is visible, then verify the backup via a cue sheet."
+      ],
+      "topics": [
+        "Networking",
+        "Rehearsal"
+      ],
+      "authors": [
+        "Zoë Vieira"
+      ],
+      "artists": [],
+      "festivals": [],
+      "venues": [],
+      "software": [],
+      "versions": [],
+      "models": [],
+      "protocols": [
+        "NDI"
+      ],
+      "codecs": [],
+      "media": [
+        {
+          "title": "Stage diagram",
+          "label": "Download rehearsal slate",
+          "file_type": "png"
+        }
+      ],
+      "entities": [
+        {
+          "id": "ndi",
+          "kind": "protocol",
+          "label": "NDI",
+          "aliases": [
+            "Network Device Interface"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ndi-network",
+      "revision": "r1",
+      "visibility": "public",
+      "path": "/ndi-network/",
+      "canonical_path": "/ndi-network/",
+      "date": "2026-04-13",
+      "title": "NDI Multicast Checklist",
+      "description": "A compact NDI reference for network operators.",
+      "label": "Guide",
+      "headings": [
+        "Bandwidth estimates"
+      ],
+      "body": [
+        "Compare multicast egress rates with the switch counter before enabling a second receiver."
+      ],
+      "topics": [
+        "Networking"
+      ],
+      "authors": [],
+      "artists": [],
+      "festivals": [],
+      "venues": [],
+      "software": [],
+      "versions": [],
+      "models": [],
+      "protocols": [
+        "NDI"
+      ],
+      "codecs": [],
+      "media": [],
+      "entities": []
+    },
+    {
+      "id": "cue-handoff",
+      "revision": "r1",
+      "visibility": "public",
+      "path": "/cue-handoff/",
+      "canonical_path": "/cue-handoff/",
+      "date": "2026-04-14",
+      "title": "Cue Sheet for a Shared Booth",
+      "description": "A cue sheet guide with changeover fallback notes.",
+      "label": "Guide",
+      "headings": [],
+      "body": [
+        "Include take, hold and backup cues in the cue sheet used at a performer changeover."
+      ],
+      "topics": [
+        "Rehearsal"
+      ],
+      "authors": [],
+      "artists": [],
+      "festivals": [],
+      "venues": [],
+      "software": [],
+      "versions": [],
+      "models": [],
+      "protocols": [],
+      "codecs": [],
+      "media": [],
+      "entities": []
+    },
+    {
+      "id": "cue-timing",
+      "revision": "r1",
+      "visibility": "public",
+      "path": "/cue-timing/",
+      "canonical_path": "/cue-timing/",
+      "date": "2026-04-15",
+      "title": "Rehearsal Clock Notes",
+      "description": "A cue sheet for timing sound and pictures.",
+      "label": "Guide",
+      "headings": [],
+      "body": [
+        "The cue sheet marks the beat grid and intended fade duration."
+      ],
+      "topics": [
+        "Rehearsal",
+        "Timing"
+      ],
+      "authors": [],
+      "artists": [],
+      "festivals": [],
+      "venues": [],
+      "software": [],
+      "versions": [],
+      "models": [],
+      "protocols": [],
+      "codecs": [],
+      "media": [],
+      "entities": []
+    },
+    {
+      "id": "cue-mirror",
+      "revision": "r1",
+      "visibility": "public",
+      "path": "/cue-mirror/",
+      "canonical_path": "/cue-handoff/",
+      "date": "2026-03-01",
+      "title": "Shared Booth Cue Sheet copy",
+      "description": "A cue sheet mirror.",
+      "label": "Guide",
+      "headings": [],
+      "body": [
+        "Public mirror of the shared booth notes."
+      ],
+      "topics": [
+        "Rehearsal"
+      ],
+      "authors": [],
+      "artists": [],
+      "festivals": [],
+      "venues": [],
+      "software": [],
+      "versions": [],
+      "models": [],
+      "protocols": [],
+      "codecs": [],
+      "media": [],
+      "entities": []
+    },
+    {
+      "id": "ql10",
+      "revision": "r1",
+      "visibility": "public",
+      "path": "/ql10/",
+      "canonical_path": "/ql10/",
+      "date": "2026-03-01",
+      "title": "Small Display Commissioning",
+      "description": "Processor output and display timing.",
+      "label": "Guide",
+      "headings": [
+        "QL-10 processor"
+      ],
+      "body": [
+        "The fictional QL-10 accepts a single DisplayPort input. Fix the output first, then test EDID behavior."
+      ],
+      "topics": [
+        "Displays"
+      ],
+      "authors": [],
+      "artists": [],
+      "festivals": [],
+      "venues": [],
+      "software": [],
+      "versions": [],
+      "models": [
+        "QL-10"
+      ],
+      "protocols": [
+        "DisplayPort"
+      ],
+      "codecs": [],
+      "media": [],
+      "entities": []
+    },
+    {
+      "id": "ql100",
+      "revision": "r1",
+      "visibility": "public",
+      "path": "/ql100/",
+      "canonical_path": "/ql100/",
+      "date": "2026-03-01",
+      "title": "Touring Display Commissioning",
+      "description": "A second display processor.",
+      "label": "Guide",
+      "headings": [],
+      "body": [
+        "The fictional QL-100 cabinet processor has two spare feeds."
+      ],
+      "topics": [
+        "Displays"
+      ],
+      "authors": [],
+      "artists": [],
+      "festivals": [],
+      "venues": [],
+      "software": [],
+      "versions": [],
+      "models": [
+        "QL-100"
+      ],
+      "protocols": [],
+      "codecs": [],
+      "media": [],
+      "entities": []
+    },
+    {
+      "id": "gpu",
+      "revision": "r1",
+      "visibility": "public",
+      "path": "/gpu/",
+      "canonical_path": "/gpu/",
+      "date": "2026-03-01",
+      "title": "A GPU for Particle Patches",
+      "description": "Shader workloads and texture memory.",
+      "label": "Guide",
+      "headings": [],
+      "body": [
+        "Measure frame time with an RTX 4090 under a three-render-pass workload."
+      ],
+      "topics": [
+        "Graphics"
+      ],
+      "authors": [],
+      "artists": [],
+      "festivals": [],
+      "venues": [],
+      "software": [
+        "TouchDesigner"
+      ],
+      "versions": [
+        "2025.10"
+      ],
+      "models": [
+        "RTX 4090"
+      ],
+      "protocols": [],
+      "codecs": [],
+      "media": [],
+      "entities": []
+    },
+    {
+      "id": "release-current",
+      "revision": "r1",
+      "visibility": "public",
+      "path": "/release-current/",
+      "canonical_path": "/release-current/",
+      "date": "2026-03-01",
+      "title": "Arena patch findings",
+      "description": "A short note on playback changes.",
+      "label": "Guide",
+      "headings": [],
+      "body": [
+        "Replay the export and the timecode lock test with Resolume Arena 7.22.1."
+      ],
+      "topics": [
+        "Playback"
+      ],
+      "authors": [],
+      "artists": [],
+      "festivals": [],
+      "venues": [],
+      "software": [
+        "Resolume Arena"
+      ],
+      "versions": [
+        "7.22.1"
+      ],
+      "models": [],
+      "protocols": [],
+      "codecs": [],
+      "media": [],
+      "entities": []
+    },
+    {
+      "id": "release-archived",
+      "revision": "r1",
+      "visibility": "public",
+      "path": "/release-archived/",
+      "canonical_path": "/release-archived/",
+      "date": "2025-01-10",
+      "title": "Arena compatibility archive",
+      "description": "Earlier playback configurations.",
+      "label": "Guide",
+      "headings": [],
+      "body": [
+        "The archived fixture concerned Resolume Arena 7.22 and an inventory of capture devices."
+      ],
+      "topics": [
+        "Playback"
+      ],
+      "authors": [],
+      "artists": [],
+      "festivals": [],
+      "venues": [],
+      "software": [
+        "Resolume Arena"
+      ],
+      "versions": [
+        "7.22"
+      ],
+      "models": [],
+      "protocols": [],
+      "codecs": [],
+      "media": [],
+      "entities": []
+    },
+    {
+      "id": "projection",
+      "revision": "r1",
+      "visibility": "public",
+      "path": "/projection/",
+      "canonical_path": "/projection/",
+      "date": "2026-03-01",
+      "title": "Calibrating a Planar Projector",
+      "description": "An alignment walkthrough for a flat surface.",
+      "label": "Guide",
+      "headings": [
+        "Projection mapping alignment"
+      ],
+      "body": [
+        "Match four control points, solve the homography and inspect the reprojection error."
+      ],
+      "topics": [
+        "Projection"
+      ],
+      "authors": [],
+      "artists": [],
+      "festivals": [],
+      "venues": [],
+      "software": [],
+      "versions": [],
+      "models": [
+        "PX-420U"
+      ],
+      "protocols": [],
+      "codecs": [],
+      "media": [],
+      "entities": []
+    },
+    {
+      "id": "sdi",
+      "revision": "r1",
+      "visibility": "public",
+      "path": "/sdi/",
+      "canonical_path": "/sdi/",
+      "date": "2026-03-01",
+      "title": "Routing a Studio Return",
+      "description": "Video over a coaxial cable.",
+      "label": "Guide",
+      "headings": [
+        "Genlock scope"
+      ],
+      "body": [
+        "Use SDI with the documented reference timing and retain the correct SDI connector type."
+      ],
+      "topics": [
+        "Signal"
+      ],
+      "authors": [],
+      "artists": [],
+      "festivals": [],
+      "venues": [],
+      "software": [],
+      "versions": [],
+      "models": [],
+      "protocols": [
+        "SDI"
+      ],
+      "codecs": [],
+      "media": [],
+      "entities": []
+    },
+    {
+      "id": "ptp",
+      "revision": "r1",
+      "visibility": "public",
+      "path": "/ptp/",
+      "canonical_path": "/ptp/",
+      "date": "2026-03-01",
+      "title": "Clock Domains for IP Video",
+      "description": "Synchronizing clocks across a media network.",
+      "label": "Guide",
+      "headings": [],
+      "body": [
+        "Match the PTP profile with the clock domain before checking SMPTE ST 2110-20 receiver timing."
+      ],
+      "topics": [
+        "Networking",
+        "Timing"
+      ],
+      "authors": [],
+      "artists": [],
+      "festivals": [],
+      "venues": [],
+      "software": [],
+      "versions": [],
+      "models": [],
+      "protocols": [
+        "PTP",
+        "SMPTE ST 2110-20"
+      ],
+      "codecs": [],
+      "media": [],
+      "entities": []
+    },
+    {
+      "id": "aes",
+      "revision": "r1",
+      "visibility": "public",
+      "path": "/aes/",
+      "canonical_path": "/aes/",
+      "date": "2026-03-01",
+      "title": "Audio Return Over IP",
+      "description": "A troubleshooting case about network audio.",
+      "label": "Guide",
+      "headings": [],
+      "body": [
+        "AES67 packet timing needs the proper PTP domain. Verify the advertised sample rate."
+      ],
+      "topics": [
+        "Networking",
+        "Audio"
+      ],
+      "authors": [],
+      "artists": [],
+      "festivals": [],
+      "venues": [],
+      "software": [],
+      "versions": [],
+      "models": [],
+      "protocols": [
+        "AES67",
+        "PTP"
+      ],
+      "codecs": [],
+      "media": [],
+      "entities": []
+    },
+    {
+      "id": "osc",
+      "revision": "r1",
+      "visibility": "public",
+      "path": "/osc/",
+      "canonical_path": "/osc/",
+      "date": "2026-03-01",
+      "title": "Gesture Controls in the Booth",
+      "description": "Mappings for custom audio-reactive patches.",
+      "label": "Guide",
+      "headings": [],
+      "body": [
+        "An OSC address can hold a filter parameter. Observe feedback before changing the mapping."
+      ],
+      "topics": [
+        "Controls"
+      ],
+      "authors": [
+        "Yūki Mori"
+      ],
+      "artists": [],
+      "festivals": [],
+      "venues": [],
+      "software": [],
+      "versions": [],
+      "models": [],
+      "protocols": [
+        "OSC"
+      ],
+      "codecs": [],
+      "media": [],
+      "entities": []
+    },
+    {
+      "id": "midi",
+      "revision": "r1",
+      "visibility": "public",
+      "path": "/midi/",
+      "canonical_path": "/midi/",
+      "date": "2026-03-01",
+      "title": "Keeping the Controller in Sync",
+      "description": "Map a familiar control surface.",
+      "label": "Guide",
+      "headings": [],
+      "body": [
+        "MIDI clock supports repeatable rehearsal timing with a monitored event stream."
+      ],
+      "topics": [
+        "Controls",
+        "Timing"
+      ],
+      "authors": [],
+      "artists": [],
+      "festivals": [],
+      "venues": [],
+      "software": [],
+      "versions": [],
+      "models": [],
+      "protocols": [
+        "MIDI"
+      ],
+      "codecs": [],
+      "media": [],
+      "entities": []
+    },
+    {
+      "id": "aces",
+      "revision": "r1",
+      "visibility": "public",
+      "path": "/aces/",
+      "canonical_path": "/aces/",
+      "date": "2026-03-01",
+      "title": "Scene-Referred Color",
+      "description": "Prepare a common color pipeline for mixed footage.",
+      "label": "Guide",
+      "headings": [
+        "OpenColorIO and ACES transforms"
+      ],
+      "body": [
+        "The technical heading describes exposure and graphics rendered in linear light."
+      ],
+      "topics": [
+        "Color"
+      ],
+      "authors": [],
+      "artists": [],
+      "festivals": [],
+      "venues": [],
+      "software": [
+        "OpenColorIO"
+      ],
+      "versions": [
+        "2.4.0"
+      ],
+      "models": [],
+      "protocols": [],
+      "codecs": [],
+      "media": [],
+      "entities": []
+    },
+    {
+      "id": "hdr",
+      "revision": "r1",
+      "visibility": "public",
+      "path": "/hdr/",
+      "canonical_path": "/hdr/",
+      "date": "2026-03-01",
+      "title": "Display Checks for High Dynamic Range",
+      "description": "A calibrated output pipeline.",
+      "label": "Guide",
+      "headings": [
+        "HDR metadata"
+      ],
+      "body": [
+        "The display reports PQ transfer and BT.2020 signaling for the HDR presentation."
+      ],
+      "topics": [
+        "Color",
+        "Displays"
+      ],
+      "authors": [],
+      "artists": [],
+      "festivals": [],
+      "venues": [],
+      "software": [],
+      "versions": [],
+      "models": [],
+      "protocols": [],
+      "codecs": [],
+      "media": [],
+      "entities": []
+    },
+    {
+      "id": "asr",
+      "revision": "r1",
+      "visibility": "public",
+      "path": "/asr/",
+      "canonical_path": "/asr/",
+      "date": "2026-03-01",
+      "title": "Private Rehearsal Chaptering",
+      "description": "An example of local recording metadata.",
+      "label": "Guide",
+      "headings": [],
+      "body": [
+        "The public walkthrough shows a silent clip and a placeholder chapter list for a caption draft."
+      ],
+      "topics": [
+        "Media"
+      ],
+      "authors": [],
+      "artists": [],
+      "festivals": [],
+      "venues": [],
+      "software": [],
+      "versions": [],
+      "models": [],
+      "protocols": [],
+      "codecs": [],
+      "media": [
+        {
+          "title": "Chapter template",
+          "label": "Download closed captions",
+          "file_type": "vtt"
+        }
+      ],
+      "entities": []
+    },
+    {
+      "id": "interview",
+      "revision": "r1",
+      "visibility": "public",
+      "path": "/interview/",
+      "canonical_path": "/interview/",
+      "date": "2026-03-01",
+      "title": "A New Kind of Feedback",
+      "description": "A new performance interview.",
+      "label": "Guide",
+      "headings": [],
+      "body": [
+        "The artist considers feedback as a way to pace an improvisation."
+      ],
+      "topics": [
+        "Interviews"
+      ],
+      "authors": [
+        "Léon Marchand"
+      ],
+      "artists": [
+        "Maïa Costa"
+      ],
+      "festivals": [],
+      "venues": [],
+      "software": [],
+      "versions": [],
+      "models": [],
+      "protocols": [],
+      "codecs": [],
+      "media": [],
+      "entities": [
+        {
+          "id": "maia",
+          "kind": "person",
+          "label": "Maïa Costa",
+          "aliases": [
+            "MC Visuals"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "exhibition",
+      "revision": "r1",
+      "visibility": "public",
+      "path": "/exhibition/",
+      "canonical_path": "/exhibition/",
+      "date": "2026-03-01",
+      "title": "Reflections at the Dock",
+      "description": "An interactive public installation.",
+      "label": "Guide",
+      "headings": [
+        "Sensor feedback"
+      ],
+      "body": [
+        "A LiDAR point cloud drives a procedural texture projected across a moving surface."
+      ],
+      "topics": [
+        "Exhibitions",
+        "Interaction"
+      ],
+      "authors": [],
+      "artists": [],
+      "festivals": [],
+      "venues": [
+        "Ateneu do Porto"
+      ],
+      "software": [],
+      "versions": [],
+      "models": [],
+      "protocols": [],
+      "codecs": [],
+      "media": [],
+      "entities": []
+    },
+    {
+      "id": "festival",
+      "revision": "r1",
+      "visibility": "public",
+      "path": "/festival/",
+      "canonical_path": "/festival/",
+      "date": "2026-03-01",
+      "title": "Three Nights of Light at the Harbor",
+      "description": "An international live cinema retrospective.",
+      "label": "Guide",
+      "headings": [],
+      "body": [
+        "The archive covers a sequence of live cinema performances from the fictional Luz do Mar festival."
+      ],
+      "topics": [
+        "Festivals"
+      ],
+      "authors": [
+        "Inês Rosa"
+      ],
+      "artists": [
+        "João Évora"
+      ],
+      "festivals": [
+        "Luz do Mar"
+      ],
+      "venues": [],
+      "software": [],
+      "versions": [],
+      "models": [],
+      "protocols": [],
+      "codecs": [],
+      "media": [],
+      "entities": []
+    },
+    {
+      "id": "led",
+      "revision": "r1",
+      "visibility": "public",
+      "path": "/led/",
+      "canonical_path": "/led/",
+      "date": "2026-03-01",
+      "title": "Cabinet Raster Planning",
+      "description": "Make a video canvas for a display processor.",
+      "label": "Guide",
+      "headings": [
+        "LED cabinet layout"
+      ],
+      "body": [
+        "For the synthetic LZ-240 panel, check the pixel pitch and expected raster size."
+      ],
+      "topics": [
+        "Displays"
+      ],
+      "authors": [],
+      "artists": [],
+      "festivals": [],
+      "venues": [],
+      "software": [],
+      "versions": [],
+      "models": [
+        "LZ-240"
+      ],
+      "protocols": [],
+      "codecs": [],
+      "media": [],
+      "entities": []
+    }
+  ]
+}
