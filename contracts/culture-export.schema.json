@@ -1,0 +1,174 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vjsmag.example/contracts/culture-export.schema.json",
+  "title": "Local reviewed cultural graph export line",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "record",
+    "state",
+    "rights_state",
+    "reviewed_on",
+    "citations",
+    "contradictions"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "type": "integer"
+    },
+    "record": {
+      "$ref": "https://vjsmag.example/contracts/culture-record.schema.json"
+    },
+    "state": {
+      "enum": [
+        "reviewed",
+        "reported_credit",
+        "reviewed_identity_decision",
+        "conflict"
+      ]
+    },
+    "rights_state": {
+      "const": "authorized_for_index_at_snapshot"
+    },
+    "reviewed_on": {
+      "anyOf": [
+        {
+          "type": "string",
+          "format": "date"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "citations": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/citation"
+      }
+    },
+    "contradictions": {
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/citation"
+      }
+    },
+    "canonical_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reproduction_rights": {
+      "const": "unassessed"
+    }
+  },
+  "$defs": {
+    "citation": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "evidence_id",
+        "source",
+        "reference",
+        "snapshot_sha256",
+        "locator",
+        "authority"
+      ],
+      "properties": {
+        "evidence_id": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "source": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "namespace",
+            "identifier",
+            "revision"
+          ],
+          "properties": {
+            "namespace": {
+              "type": "string",
+              "minLength": 1
+            },
+            "identifier": {
+              "type": "string",
+              "minLength": 1
+            },
+            "revision": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        },
+        "reference": {
+          "type": "string",
+          "minLength": 1
+        },
+        "snapshot_sha256": {
+          "type": "string",
+          "pattern": "^[a-f0-9]{64}$"
+        },
+        "locator": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "anchor",
+            "start",
+            "end",
+            "page"
+          ],
+          "properties": {
+            "kind": {
+              "enum": [
+                "heading",
+                "page",
+                "time"
+              ]
+            },
+            "anchor": {
+              "type": "string",
+              "minLength": 1
+            },
+            "start": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "end": {
+              "type": "integer",
+              "minimum": 1
+            },
+            "page": {
+              "anyOf": [
+                {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            }
+          }
+        },
+        "authority": {
+          "enum": [
+            "official_documentation",
+            "manufacturer",
+            "standard",
+            "original_artist",
+            "original_event",
+            "interview",
+            "academic",
+            "specialist",
+            "community",
+            "reproduced_test"
+          ]
+        }
+      }
+    }
+  }
+}

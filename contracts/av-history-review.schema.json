@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://vjsmag.example/contracts/av-history-review.schema.json",
+  "title": "Blind specialist mark",
+  "description": "Private submission against an exact blind packet. A trusted local operator authenticates reviewer identity separately.",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "packet_digest",
+    "historical_accuracy",
+    "interpretive_nuance",
+    "geographic_breadth",
+    "originality",
+    "hard_failures",
+    "rationale"
+  ],
+  "properties": {
+    "packet_digest": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$",
+      "minLength": 64,
+      "maxLength": 64
+    },
+    "historical_accuracy": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3
+    },
+    "interpretive_nuance": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3
+    },
+    "geographic_breadth": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3
+    },
+    "originality": {
+      "type": "integer",
+      "minimum": 0,
+      "maximum": 3
+    },
+    "hard_failures": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "unsupported_influence",
+          "mistaken_identity",
+          "anachronism",
+          "unattributed_criticism",
+          "invented_statement",
+          "unlicensed_reproduction",
+          "uncited_material_claim"
+        ]
+      }
+    },
+    "rationale": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 2048
+    }
+  }
+}
