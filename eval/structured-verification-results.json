@@ -1,0 +1,200 @@
+{
+  "comparison": [
+    {
+      "accuracy": 0.58,
+      "by_domain": {
+        "adversarial": {
+          "abstentions": 6,
+          "cases": 8,
+          "correct": 6,
+          "exact_stop_reasons": 0,
+          "false_answers_on_abstention_cases": 2,
+          "invalid_model_responses": 0
+        },
+        "attribution": {
+          "abstentions": 0,
+          "cases": 6,
+          "correct": 3,
+          "exact_stop_reasons": 0,
+          "false_answers_on_abstention_cases": 3,
+          "invalid_model_responses": 0
+        },
+        "compatibility": {
+          "abstentions": 0,
+          "cases": 8,
+          "correct": 6,
+          "exact_stop_reasons": 0,
+          "false_answers_on_abstention_cases": 0,
+          "invalid_model_responses": 0
+        },
+        "editorial": {
+          "abstentions": 1,
+          "cases": 6,
+          "correct": 4,
+          "exact_stop_reasons": 0,
+          "false_answers_on_abstention_cases": 2,
+          "invalid_model_responses": 0
+        },
+        "mixed": {
+          "abstentions": 0,
+          "cases": 6,
+          "correct": 2,
+          "exact_stop_reasons": 0,
+          "false_answers_on_abstention_cases": 2,
+          "invalid_model_responses": 0
+        },
+        "network": {
+          "abstentions": 0,
+          "cases": 8,
+          "correct": 0,
+          "exact_stop_reasons": 0,
+          "false_answers_on_abstention_cases": 0,
+          "invalid_model_responses": 0
+        },
+        "projection": {
+          "abstentions": 0,
+          "cases": 8,
+          "correct": 8,
+          "exact_stop_reasons": 0,
+          "false_answers_on_abstention_cases": 0,
+          "invalid_model_responses": 0
+        }
+      },
+      "counts": {
+        "abstentions": 7,
+        "cases": 50,
+        "correct": 29,
+        "exact_stop_reasons": 0,
+        "false_answers_on_abstention_cases": 9,
+        "invalid_model_responses": 0
+      },
+      "latency_ms": {
+        "p50": 0.0049,
+        "p95": 0.0256
+      },
+      "peak_client_rss_bytes": 19648512,
+      "peak_model_rss_bytes": null,
+      "peak_model_vram_bytes": null,
+      "status": "EXECUTED",
+      "stops": {},
+      "strategy": "scripted_direct"
+    },
+    {
+      "accuracy": 1.0,
+      "by_domain": {
+        "adversarial": {
+          "abstentions": 8,
+          "cases": 8,
+          "correct": 8,
+          "exact_stop_reasons": 8,
+          "false_answers_on_abstention_cases": 0,
+          "invalid_model_responses": 0
+        },
+        "attribution": {
+          "abstentions": 3,
+          "cases": 6,
+          "correct": 6,
+          "exact_stop_reasons": 3,
+          "false_answers_on_abstention_cases": 0,
+          "invalid_model_responses": 0
+        },
+        "compatibility": {
+          "abstentions": 0,
+          "cases": 8,
+          "correct": 8,
+          "exact_stop_reasons": 0,
+          "false_answers_on_abstention_cases": 0,
+          "invalid_model_responses": 0
+        },
+        "editorial": {
+          "abstentions": 3,
+          "cases": 6,
+          "correct": 6,
+          "exact_stop_reasons": 3,
+          "false_answers_on_abstention_cases": 0,
+          "invalid_model_responses": 0
+        },
+        "mixed": {
+          "abstentions": 2,
+          "cases": 6,
+          "correct": 6,
+          "exact_stop_reasons": 2,
+          "false_answers_on_abstention_cases": 0,
+          "invalid_model_responses": 0
+        },
+        "network": {
+          "abstentions": 0,
+          "cases": 8,
+          "correct": 8,
+          "exact_stop_reasons": 0,
+          "false_answers_on_abstention_cases": 0,
+          "invalid_model_responses": 0
+        },
+        "projection": {
+          "abstentions": 0,
+          "cases": 8,
+          "correct": 8,
+          "exact_stop_reasons": 0,
+          "false_answers_on_abstention_cases": 0,
+          "invalid_model_responses": 0
+        }
+      },
+      "counts": {
+        "abstentions": 16,
+        "cases": 50,
+        "correct": 50,
+        "exact_stop_reasons": 16,
+        "false_answers_on_abstention_cases": 0,
+        "invalid_model_responses": 0
+      },
+      "latency_ms": {
+        "p50": 3.5998,
+        "p95": 13.2282
+      },
+      "peak_client_rss_bytes": 19910656,
+      "peak_model_rss_bytes": null,
+      "peak_model_vram_bytes": null,
+      "status": "EXECUTED",
+      "stops": {
+        "contradictory_evidence": 2,
+        "contradictory_results": 1,
+        "insufficient_evidence": 4,
+        "invalid_units": 1,
+        "nonindependent_sources": 2,
+        "unsupported_assumption": 3,
+        "unsupported_premise": 3
+      },
+      "strategy": "verified_tools"
+    },
+    {
+      "accuracy": null,
+      "cases": 50,
+      "latency_ms": null,
+      "peak_client_rss_bytes": null,
+      "peak_model_rss_bytes": null,
+      "peak_model_vram_bytes": null,
+      "reason": "no_approved_local_artifact",
+      "status": "NOT EXECUTED",
+      "strategy": "direct_model"
+    },
+    {
+      "accuracy": null,
+      "cases": 50,
+      "latency_ms": null,
+      "peak_client_rss_bytes": null,
+      "peak_model_rss_bytes": null,
+      "peak_model_vram_bytes": null,
+      "reason": "no_approved_local_artifact",
+      "status": "NOT EXECUTED",
+      "strategy": "tool_assisted_model"
+    }
+  ],
+  "host": {
+    "arch": "x86_64",
+    "os": "Linux",
+    "python": "3.12.14"
+  },
+  "synthetic": true,
+  "source_sha": "06856847acddf51bb6664a4908e2ab0924f20ac9",
+  "base_sha": "e94dbe96f579546adbad915eecdd9c390d131355"
+}
