@@ -15,6 +15,7 @@ from typing import Never, cast
 
 from .composition_local import composition
 from .decision_journal import DecisionJournal, EvidenceBinding
+from .diagram_local import diagram
 from .lineage import RevisionKey
 from .workstation_files import (
     atomic_write, config, create_private, digest_value, keys, json_private, locked, private_dir, read_private,
@@ -96,6 +97,10 @@ def _parser() -> argparse.ArgumentParser:
     inspect.add_argument("--request", type=Path, required=True)
     inspect.add_argument("--output", type=Path, required=True)
     inspect.add_argument("--vision", type=Path)
+    sketch = commands.add_parser("diagram")
+    sketch.add_argument("--request", type=Path, required=True)
+    sketch.add_argument("--output", type=Path, required=True)
+    sketch.add_argument("--vision", type=Path)
     bind = commands.add_parser("bind")
     bind.add_argument("--approval", type=Path, required=True)
     load = commands.add_parser("load")
@@ -159,6 +164,8 @@ def _operation(args: argparse.Namespace, native: Path | None) -> tuple[dict, int
             return {"status": "reconciled", "rebuild_required": True}, 0
         if quarantined(root):
             raise PermissionError("restored_workstation_requires_reconciliation")
+        if command == "diagram":
+            return diagram(root, selected, args.request, args.output, args.vision)
         if command == "composition":
             return composition(root, selected, args.request, args.output, args.vision), 0
         if command == "runtime-plan":
