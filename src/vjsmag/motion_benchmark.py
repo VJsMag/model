@@ -99,19 +99,42 @@ def fixtures() -> tuple[Fixture, ...]:
     )
 
 
-def encode_fixture(fixture: Fixture) -> bytes:
+def encode_fixture(fixture: Fixture, *, fps: Fraction = Fraction(FPS), audio_rate: int = RATE,
+                   frame_times: tuple[Fraction, ...] | None = None) -> bytes:
     with tempfile.TemporaryDirectory(prefix="vjsmag-motion-") as directory:
         root = Path(directory)
         pixels = root / "frames.raw"
         pixels.write_bytes(b"".join(fixture.frames))
         argv = ["/usr/bin/ffmpeg", "-v", "error", "-nostdin", "-f", "rawvideo", "-pixel_format", "gray",
-                "-video_size", f"{WIDTH}x{HEIGHT}", "-framerate", str(FPS), "-i", str(pixels)]
+                 "-video_size", f"{WIDTH}x{HEIGHT}", "-framerate", str(fps), "-i", str(pixels)]
         if fixture.pcm is not None:
             audio = root / "pulses.raw"
             audio.write_bytes(fixture.pcm)
-            argv.extend(("-f", "s16le", "-ar", str(RATE), "-ac", "1", "-i", str(audio), "-map", "0:v",
+            argv.extend(("-f", "s16le", "-ar", str(audio_rate), "-ac", "1", "-i", str(audio), "-map", "0:v",
                          "-map", "1:a", "-c:a", "pcm_s16le"))
-        if fixture.vfr:
+        if frame_times is not None:
+            from math import lcm
+
+            if (fixture.vfr or len(frame_times) != len(fixture.frames) or frame_times[0] != 0
+                    or any(a >= b for a, b in zip(frame_times, frame_times[1:]))):
+                raise ValueError("invalid_fixture_frame_times")
+            denominator = lcm(*(value.denominator for value in frame_times))
+            if denominator > 10**8:
+                raise ValueError("fixture_timebase_too_fine")
+            ticks = tuple(int(value * denominator) for value in frame_times)
+            # Fit alternating intervals and encode only deviations (for example a dropped packet).
+            if len(ticks) < 3:
+                raise ValueError("fixture_timeline_needs_three_frames")
+            first, two = ticks[1], ticks[2]
+            residuals = [at - (i // 2 * two + i % 2 * first) for i, at in enumerate(ticks)]
+            changes = [(i, b - a) for i, (a, b) in enumerate(zip(residuals, residuals[1:]), 1) if b != a]
+            if len(changes) > 24:
+                raise ValueError("fixture_timeline_expression_limit")
+            correction = "".join(f"+({delta})*gte(N\\,{i})" for i, delta in changes)
+            expression = f"{two}*floor(N/2)+{first}*mod(N\\,2){correction}"
+            argv.extend(("-filter_threads", "1", "-vf", f"settb=1/{denominator},setpts={expression}",
+                         "-enc_time_base:v", f"1:{denominator}", "-fps_mode", "passthrough"))
+        elif fixture.vfr:
             argv.extend(("-filter_threads", "1", "-vf", "settb=1/1000,setpts=N*40+floor(N/2)*20",
                          "-enc_time_base", "1:1000", "-fps_mode", "passthrough"))
         argv.extend(("-map_metadata", "-1", "-fflags", "+bitexact", "-flags:v", "+bitexact", "-threads", "1",

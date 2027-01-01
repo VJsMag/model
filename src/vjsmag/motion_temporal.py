@@ -1,14 +1,11 @@
 """Shot boundaries, sampled recurrence and candidate audiovisual timing."""
 
-from array import array
 from fractions import Fraction
 from statistics import median
-import sys
 from typing import Any
 
 from .motion_flow import OpenCV
 from .motion_types import Audio, Point
-from .sound_dsp import OnsetConfig, detect_onsets
 
 
 def difference(runtime: OpenCV, a: Any, b: Any) -> float:
@@ -84,37 +81,8 @@ def rhythm(times: tuple[Fraction, ...], basis: str) -> dict:
 
 
 def sync_candidates(audio: Audio | None, visual: tuple[Point, ...], step: Fraction) -> dict:
-    if audio is None:
-        return {"status": "audio_unavailable"}
-    values = array("h")
-    values.frombytes(audio.pcm_s16le)
-    if sys.byteorder != "little":
-        values.byteswap()
-    onsets = detect_onsets(tuple(value / 32768 for value in values), audio.rate,
-                          OnsetConfig(warmup_s=Fraction(0), refractory_s=Fraction(1, 10)))
-    sound = tuple((item.sample, audio.start + Fraction(item.sample, audio.rate)) for item in onsets)
-    if len(visual) < 3 or len(sound) < 3 or len(visual) > 64 or len(sound) > 64:
-        return {"status": "insufficient_onset_pairs", "picture_events": len(visual), "audio_events": len(sound)}
-    # Reject ambiguous many-to-one matches. Coincidence is a candidate, not an editorial anchor.
-    window = Fraction(9, 50)
-    pairs = []
-    for picture in visual:
-        nearby = [(sample, time) for sample, time in sound if abs(time - picture.seconds) <= window]
-        if len(nearby) != 1:
-            continue
-        sample, time = nearby[0]
-        if sum(abs(event.seconds - time) <= window for event in visual) == 1:
-            pairs.append((picture, sample, time))
-    if len(pairs) < 3:
-        return {"status": "ambiguous_or_unpaired_onsets", "paired_events": len(pairs)}
-    offsets = tuple(time - picture.seconds for picture, _, time in pairs)
-    spread = max(offsets) - min(offsets)
-    resolution = step + audio.time_base + Fraction(1, audio.rate)
-    return {
-        "status": "consistent_onset_offset_candidate" if spread <= resolution else "inconsistent_onset_offsets",
-        "audio_stream": audio.stream, "audio_rate": audio.rate, "audio_start_seconds": str(audio.start),
-        "audio_minus_picture_median_seconds": str(median(offsets)),
-        "offset_spread_seconds": str(spread), "sampling_interval_bound_seconds": str(resolution),
-        "pairs": [{"picture": picture.record(), "audio_sample": sample, "audio_seconds": str(time)}
-                  for picture, sample, time in pairs],
-    }
+    # Keep the older point-only API for callers without the entire presentation table.
+    from .av_sync import Options, VisualEvent, measure
+
+    events = tuple(VisualEvent(point, None, "provided_event", step) for point in visual)
+    return measure(audio, events, (), Options(max_lag=Fraction(9, 50)))

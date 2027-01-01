@@ -5,8 +5,9 @@ from fractions import Fraction
 from math import hypot
 from statistics import median
 
+from .av_sync import Options, VisualEvent, measure, presentation_cadence
 from .motion_flow import MAX_ACTIVE, MAX_TRACKS, OpenCV, TrackPoint, screen_direction
-from .motion_temporal import difference, fades, recurrence, rhythm, sync_candidates, transitions
+from .motion_temporal import difference, fades, recurrence, rhythm, transitions
 from .motion_types import Clip
 
 
@@ -34,7 +35,7 @@ def _notes(report: dict) -> list[dict]:
         readings.append({"basis": "repetition", "reading": "The sampled recurrence could act as a motif in a live set."})
     if report["rhythm"]["status"] == "regular_visual_event_candidate":
         readings.append({"basis": "rhythm", "reading": "Regular sampled changes could provide visual punctuation."})
-    if report["av_synchronization"]["status"] == "consistent_onset_offset_candidate":
+    if report["av_synchronization"]["status"] == "timing_candidate":
         readings.append({"basis": "av_synchronization",
                          "reading": "Compare the sampled visual accents with the audio onsets during playback before "
                                     "treating the observed offset as an intentional relation."})
@@ -60,7 +61,7 @@ def _notes(report: dict) -> list[dict]:
     return readings
 
 
-def analyze(clip: Clip, runtime: OpenCV | None = None) -> dict:
+def analyze(clip: Clip, runtime: OpenCV | None = None, *, sync_options: Options = Options()) -> dict:
     runtime = runtime or OpenCV()
     images = tuple(runtime.image(raw, clip.width, clip.height) for raw in clip.luminance)
     times = tuple(point.seconds for point in clip.points)
@@ -149,6 +150,7 @@ def analyze(clip: Clip, runtime: OpenCV | None = None) -> dict:
         if (speed is not None and left is not None and right is not None
                 and speed > max(left, right) + 2 and (not peak_times or times[i + 1] - peak_times[-1] >= Fraction(4, 25))):
             peak_times.append(times[i + 1])
+    _, sync_gaps = presentation_cadence(clip.points, sync_options.nominal_rate)
     report = {
         "schema": 1, "review_status": "human_review_required", "backend": runtime.versions, "video_stream": clip.stream,
         "original_size": [clip.original_width, clip.original_height], "processed_size": [clip.width, clip.height],
@@ -166,7 +168,10 @@ def analyze(clip: Clip, runtime: OpenCV | None = None) -> dict:
         "repetition": recurrence(runtime, images, clip.points, regular, bool(interrupted or gaps)),
         "rhythm": rhythm(tuple(point.seconds for point in visual), "visual_transitions") if len(visual) >= 3
         else rhythm(tuple(peak_times), "motion_intensity_peaks"),
-        "av_synchronization": sync_candidates(clip.audio, visual, max(intervals)),
+        "av_synchronization": measure(clip.audio, tuple(
+            VisualEvent(clip.points[i], clip.points[i - 1], kind, intervals[i - 1])
+            for i, kind in sorted(events.items()) if kind != "flash_return" and i not in sync_gaps
+        ), clip.points, sync_options, gaps=sync_gaps),
     }
     report["interpretations"] = _notes(report)
     return report

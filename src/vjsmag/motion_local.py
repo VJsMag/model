@@ -4,6 +4,8 @@ from dataclasses import asdict, dataclass
 from hashlib import sha256
 from pathlib import Path
 
+from .av_sync import Options, analyze_sync
+from .av_sync_reference import Reference, compare_reference, parse_options
 from .decision_journal import DecisionJournal
 from .lineage import RevisionKey
 from .motion_analysis import analyze
@@ -30,7 +32,8 @@ class Asset:
             raise ValueError("private_motion_asset_required")
 
 
-def inspect_asset(journal: DecisionJournal, selected: Config, asset: Asset, output: Path) -> dict:
+def inspect_asset(journal: DecisionJournal, selected: Config, asset: Asset, output: Path, *,
+                  sync_only: bool = False, sync_options: Options = Options(), reference: Reference | None = None) -> dict:
     scopes = tuple(RightsRequest(asset.component, RightsScope(
         use, selected.territory, "motion-review", selected.purpose, selected.article
     )) for use in (Use.VIEW, Use.DECODE, Use.ANALYZE))
@@ -50,28 +53,41 @@ def inspect_asset(journal: DecisionJournal, selected: Config, asset: Asset, outp
     clip = decode(raw, audio=asset.audio)
     verify()
     try:
-        result = analyze(clip, runtime)
+        result = (analyze_sync(clip, sync_options, runtime) if sync_only else
+                  analyze(clip, runtime, sync_options=sync_options))
     except runtime.cv.error as exc:
         raise ValueError("opencv_motion_analysis_failed") from exc
     result.update(source=asdict(asset.source), component=asdict(asset.component),
                   source_snapshot_sha256=asset.snapshot_sha256, audio_requested=asset.audio)
-    with journal.media_snapshot_access(asset.source, asset.snapshot_sha256, asset.component,
-                                      scopes, kinds=_KINDS) as allowed:
+    binding_ids = (reference.binding,) if reference else ()
+    with journal.media_snapshot_with_evidence(asset.source, asset.snapshot_sha256, asset.component,
+                                               scopes, kinds=_KINDS, binding_ids=binding_ids,
+                                               view_scope=selected.scope(Use.VIEW)) as (allowed, evidence):
         if not allowed:
             raise PermissionError("motion_rights_required")
+        if reference is not None:
+            if len(evidence) != 1:
+                raise PermissionError("current_sync_reference_required")
+            compare_reference(result if sync_only else result["av_synchronization"], reference, asset.source, evidence[0])
         atomic_write(output, result)
+    if sync_only:
+        return {"status": result["status"], "frames": len(clip.points), "audio_analyzed": clip.audio is not None}
     return {"status": "human_review_required", "frames": len(clip.points),
             "transitions": len(result["transitions"]), "audio_analyzed": clip.audio is not None}
 
 
-def motion(root: Path, selected: Config, request: Path, output: Path) -> tuple[dict, int]:
+
+def motion(root: Path, selected: Config, request: Path, output: Path, *,
+           sync_only: bool = False, options_file: Path | None = None) -> tuple[dict, int]:
     row = keys(json_private(request), "source component snapshot_sha256 path audio")
     asset = Asset(RevisionKey(**keys(row["source"], "namespace identifier revision")),
                   RevisionKey(**keys(row["component"], "namespace identifier revision")),
                   row["snapshot_sha256"], Path(row["path"]), row["audio"])
+    options, reference = parse_options(json_private(options_file)) if options_file is not None else (Options(), None)
     with DecisionJournal(root / "journal", reviewers=selected.reviewers) as journal:
         try:
-            return inspect_asset(journal, selected, asset, output), 0
+            return inspect_asset(journal, selected, asset, output, sync_only=sync_only,
+                                 sync_options=options, reference=reference), 0
         except IsolationUnavailable:
             return {"status": "motion_namespace_unavailable"}, 4
         except OpenCVUnavailable:

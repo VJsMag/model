@@ -95,6 +95,8 @@ def _parser() -> argparse.ArgumentParser:
     motion_parser = commands.add_parser("motion")
     motion_parser.add_argument("--request", type=Path, required=True)
     motion_parser.add_argument("--output", type=Path, required=True)
+    motion_parser.add_argument("--sync-only", action="store_true")
+    motion_parser.add_argument("--sync-options", type=Path)
     bind = commands.add_parser("bind")
     bind.add_argument("--approval", type=Path, required=True)
     load = commands.add_parser("load")
@@ -159,7 +161,8 @@ def _operation(args: argparse.Namespace, native: Path | None) -> tuple[dict, int
         if quarantined(root):
             raise PermissionError("restored_workstation_requires_reconciliation")
         if command == "motion":
-            return motion(root, selected, args.request, args.output)
+            return motion(root, selected, args.request, args.output,
+                          sync_only=args.sync_only, options_file=args.sync_options)
         if command == "runtime-plan":
             proposed = plan(selected.profile, hardware(), json_private(args.manifest))
             if args.command_output is not None and proposed.ready:

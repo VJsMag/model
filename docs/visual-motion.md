@@ -29,6 +29,8 @@ Use a short clip with one usable video stream and, for audiovisual comparison, a
 
 With `audio: true`, the tool uses the native 8–48 kHz rate and a checked S16 mono downmix from one- or two-channel audio. It preserves the first audio PTS and verifies sample continuity and count. Raw rasters and PCM remain in transient processing. The private result contains source and component pins, trajectories, measures and candidate event times. CLI logs contain only status and counts. Evidence and rights are checked before intake, after decoding, and immediately before the private write.
 
+For dedicated onset correlation, drift, beat alignment and a reviewed timing target, use the same command with `--sync-only`. The output keeps original frame PTS and audio sample references. [Audiovisual synchronization workflow](av-synchronization.md)
+
 ## Read the measurements
 
 | Analysis | What to verify |
