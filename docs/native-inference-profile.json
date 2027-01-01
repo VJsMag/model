@@ -1,0 +1,79 @@
+{
+  "baseline": {
+    "artifact_fixture_bytes": 33554440,
+    "fixture_total": 40,
+    "kind": "synthetic_python_and_artifact_fixture",
+    "retrieval_fixtures_passed": 40,
+    "stages": {
+      "artifact_preflight_once_ms": {
+        "p50": 38.731,
+        "p95": 41.95,
+        "samples": 10
+      },
+      "evidence_gate_ms": {
+        "p50": 0.022,
+        "p95": 0.046,
+        "samples": 40
+      },
+      "output_validation_ms": {
+        "p50": 0.013,
+        "p95": 0.038,
+        "samples": 40
+      },
+      "prompt_preparation_ms": {
+        "p50": 0.004,
+        "p95": 0.007,
+        "samples": 40
+      },
+      "rehash_each_context_ms": {
+        "p50": 37.011,
+        "p95": 71.886,
+        "samples": 30
+      },
+      "rehash_three_contexts_ms": {
+        "p50": 116.363,
+        "p95": 183.906,
+        "samples": 10
+      },
+      "retrieval_ms": {
+        "p50": 0.746,
+        "p95": 1.676,
+        "samples": 40
+      },
+      "reuse_three_contexts_ms": {
+        "p50": 39.06,
+        "p95": 42.059,
+        "samples": 10
+      },
+      "verified_replan_ms": {
+        "p50": 0.03,
+        "p95": 0.148,
+        "samples": 30
+      }
+    },
+    "status": "EXECUTED",
+    "validator_fixture_passed": 40
+  },
+  "models": [],
+  "native_code": "no_approved_artifacts_supplied",
+  "native_metrics": {
+    "generation": "NOT EXECUTED",
+    "peak_device_memory": "NOT EXECUTED",
+    "peak_process_rss": "NOT EXECUTED",
+    "quality": "NOT EXECUTED",
+    "startup": "NOT EXECUTED",
+    "tokenization": "NOT EXECUTED",
+    "tokens_per_second": "NOT EXECUTED",
+    "ttft": "NOT EXECUTED"
+  },
+  "native_status": "NOT EXECUTED",
+  "platform": {
+    "architecture": "x86_64",
+    "cuda_device_count": 0,
+    "metal_detected": null,
+    "system": "Linux",
+    "system_memory_bytes": 34359738368
+  },
+  "reference": null,
+  "schema": 1
+}
