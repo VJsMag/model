@@ -685,3 +685,20 @@ class DecisionJournal:
         if type(after) is not int or after < 0 or type(limit) is not int or not 1 <= limit <= 1000:
             raise ValueError("invalid_history_range")
         return self._store.history(after, limit)
+
+    def permits_media_snapshot(
+        self, source: RevisionKey, snapshot_sha256: str, component: RevisionKey,
+        requests: tuple[RightsRequest, ...],
+    ) -> bool:
+        """Authorize exact media bytes and uses in a single current rights snapshot."""
+        if not requests or any(request.component != component for request in requests):
+            return False
+        with self._store.transaction(self._clock()) as now:
+            origin = self._store.get("source", source.id)
+            media = self._store.get("media", component.id)
+            return bool(
+                origin and media and not self._source_problem(source)
+                and origin.data["record"]["snapshot_sha256"] == snapshot_sha256
+                and RevisionKey(**media.data["record"]["source"]) == source
+                and all(self._evaluate_rights(request, now).permitted for request in requests)
+            )

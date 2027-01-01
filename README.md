@@ -60,6 +60,8 @@ For virtual cue timing, visual composition, and recovery practice, see the [VJ p
 
 Use [structured verification](docs/structured-verification.md) for bounded calculations, conflicting evidence and reproducible reasoning benchmarks.
 
+For rights-gated timelines and caption drafts, see the [local media understanding workflow](docs/local-media-understanding.md).
+
 ## Synthetic pilot
 
 ```sh
