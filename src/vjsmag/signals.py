@@ -88,6 +88,7 @@ def _binding(name: str, *declarations: object) -> str:
 
 class Verdict(StrEnum):
     SUPPORTED = "supported_by_cited_specifications"
+    SIMULATED = "consistent_with_declared_simulation_inputs"
     INCOMPATIBLE = "incompatible"
     CONVERTER = "requires_converter"
     UNKNOWN = "unknown"
@@ -271,6 +272,7 @@ _CHECKS = {
     "wire_rate_unconfirmed": "Find the link-encoded wire rate. Keep it separate from active picture or audio payload.",
     "wire_rate_exceeds_rating": "Compare the required and rated wire rates at the same link layer and direction.",
     "unverified_converter": "Review exact input/output modes and converter firmware in a versioned capability table.",
+    "consistent_simulation_inputs": "Compare the declared modes and fixture assumptions with independently reviewed device records.",
     "unverified_passthrough": "Review the equipment's exact ingress-to-egress forwarding mode.",
     "conflicting_specifications": "Compare the cited scope and seek a correction for the conflicting specifications.",
     "specification_denies_mode": "Review the cited exclusion and locate an explicitly documented alternative mode.",
@@ -322,6 +324,15 @@ class SignalGraph:
         return device.availability, device.eol_on
 
     def assess(self, hop_id: str, *, on: date, evidence: ReviewedSpecifications | None = None) -> Decision:
+        return self._assess(hop_id, on, evidence, simulation=False, conversion_pin=None)
+
+    def simulate_hop(self, hop_id: str, *, on: date, evidence: ReviewedSpecifications | None = None,
+                     conversion_pin: str | None = None) -> Decision:
+        """Check a declared mode without treating the topology as independent specification evidence."""
+        return self._assess(hop_id, on, evidence, simulation=True, conversion_pin=conversion_pin)
+
+    def _assess(self, hop_id: str, on: date, evidence: ReviewedSpecifications | None, *,
+                simulation: bool, conversion_pin: str | None) -> Decision:
         if type(on) is not date:
             raise ValueError("assessment_date_required")
         hop = self._hops[hop_id]
@@ -366,21 +377,28 @@ class SignalGraph:
             if mismatch:
                 return result(*mismatch)
         if not direct:
+            if simulation:
+                if hop.kind is HopKind.CONVERSION and conversion_pin != binding and not (all(endpoint_refs) and hop_refs):
+                    return result(Verdict.UNKNOWN, "unverified_converter")
+                return result(Verdict.SIMULATED, "consistent_simulation_inputs")
             if not all(endpoint_refs) or not hop_refs:
                 reason = "unverified_converter" if hop.kind is HopKind.CONVERSION else "unverified_passthrough"
                 return result(Verdict.UNKNOWN, reason)
             return result(Verdict.SUPPORTED, "exact_specifications")
         if not hop.medium:
             return result(Verdict.UNKNOWN, "link_medium_unconfirmed")
-        if not all(endpoint_refs):
+        if not simulation and not all(endpoint_refs):
             return result(Verdict.UNKNOWN, "uncited_endpoint")
-        if not hop_refs:
+        if not simulation and not hop_refs:
             return result(Verdict.UNKNOWN, "uncited_link")
         if hop.capacity_wire_bit_s is not None:
             if hop.wire_bit_s is None:
                 return result(Verdict.UNKNOWN, "wire_rate_unconfirmed")
             if hop.wire_bit_s > hop.capacity_wire_bit_s:
                 return result(Verdict.INCOMPATIBLE, "wire_rate_exceeds_rating")
+        if simulation:
+            # Only the twin knows which traffic is active after a change of routes.
+            return result(Verdict.SIMULATED, "consistent_simulation_inputs")
         if source.transport is Transport.IP:
             network_reason, budget = self._network(hop)
             if network_reason:
